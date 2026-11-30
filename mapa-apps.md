@@ -16,6 +16,7 @@ flowchart LR
         FOTOS["FotosCompare<br/>Google Fotos vs. dispositivo: respaldos y duplicados<br/><small>Prototipo</small>"]
         DISK["DiskCompare (Android APK)<br/>Uso del almacenamiento, duplicados y comparación con la PC<br/><small>Prototipo</small>"]
         ANOTE["ANote... (Web + APK)<br/>Notas sincronizadas y compartidas<br/><small>En uso</small>"]
+        TOQUE["TOQUE (BandaBuscaBanda)<br/>Bandas que buscan bandas: fechas, matches y reputación de locales<br/><small>Prototipo</small>"]
         PLAN["Planillas (Web + APK + Windows)<br/>Hojas tipo Excel con vistas Reporte y Ficha<br/>Importa/exporta .xlsx y .csv; copiar/pegar con Excel<br/>Cuenta con Google o correo (la de ANote...), nube y compartir (invitación y link)<br/>Cambios de varios dispositivos fusionados por celda<br/>Alineación, inmovilizar filas/columnas y zoom<br/>Fórmulas en castellano (también BUSCARV, SUMAR.SI, fechas; tocando celdas) y formato de celda<br/>Rellenar arrastrando (series) y mover con referencias<br/>Bordes, fuente y tamaño; tipos de campo en la Ficha (número, fecha, Sí/No, lista)<br/>Varias hojas por archivo (opcional), con fórmulas entre hojas<br/>Planillas grandes: dibuja solo lo que se ve<br/>Deshacer / Rehacer general (también de las hojas)<br/>Hojas de Google en vivo (prueba): leer y escribir celda por celda<br/>En Windows: app instalable (PWA) con atajos de teclado<br/><small>Prototipo</small>"]
     end
 
@@ -41,6 +42,7 @@ flowchart LR
     DISK -. WiFi .-> WIN
     ANOTE --> FB
     PLAN -. mismas cuentas .-> FB
+    TOQUE -. etapa 2, proyecto a definir .-> FB
 
     classDef enuso fill:#c8e6c9,stroke:#2e7d32,color:#1b1b1b
     classDef prototipo fill:#fff3b0,stroke:#b38f00,color:#1b1b1b
@@ -48,7 +50,7 @@ flowchart LR
     classDef servicio fill:#cfe3ff,stroke:#1e5aa8,color:#1b1b1b
 
     class CV,CIF,REC,ANOTE enuso
-    class ABM,PANEL,SUPER,JOB,RND,FOTOS,DISK prototipo
+    class ABM,PANEL,SUPER,JOB,RND,FOTOS,DISK,TOQUE prototipo
     class SOFTRL,PLAN idea
     class GS,SOFTR,GAS,IA,GF,WIN,FB servicio
 ```
@@ -69,4 +71,5 @@ flowchart LR
 | FotosCompare | Prototipo | Google Fotos (Takeout y Picker API, con el proyecto de Google Cloud de multigdrive) | [fotoscompare](https://github.com/luchorcompartidos/fotoscompare) |
 | DiskCompare (Android APK) | Prototipo | Carpeta compartida de Windows por WiFi (SMB, solo lectura) | [diskcompare](https://github.com/luchorcompartidos/diskcompare) |
 | ANote... (Web + Android APK) | En uso | Firebase (proyecto notas-pro-2026) | [notas](https://github.com/luchorcompartidos/notas) |
+| TOQUE (BandaBuscaBanda) | Prototipo (v0.0.1) | — (datos de ejemplo en el navegador); Firebase previsto para la etapa 2 | [toque](https://github.com/luchorcompartidos/toque) |
 | Planillas (nombre a definir; Web + APK + Windows) | Prototipo (v0.0.32) | Importa/exporta Excel (.xlsx) y CSV; Firebase (notas-pro-2026, mismas cuentas que ANote...: inicio con correo desde la v0.0.9, nube desde la v0.0.10, compartir por invitación desde la v0.0.11 y por link con pedido de acceso desde la v0.0.12; reglas en un bloque propio junto a las de ANote...); App Links desde la v0.0.13 (`assetlinks.json` en luchorcompartidos.github.io, junto al de ANote...); sincronización por celda con Yjs desde la v0.0.14 (como ANote...); alineación, inmovilizar filas/columnas (también en el .xlsx) y zoom desde la v0.0.15; Reporte con anchos de columna, «Ajustar texto», valor completo y encabezado de varias filas, y tipo de dato en la Ficha, desde la v0.0.16; «Inmovilizar la fila 1 y la columna A» juntas (también desde A1) desde la v0.0.17; fórmulas (motor propio, nombres en castellano, ida y vuelta con el .xlsx en inglés), formatos de número/fecha/moneda y panel «Formato de celda» desde la v0.0.18; Deshacer / Rehacer general (↶ ↷, Ctrl+Z / Ctrl+Y; solo lo propio) desde la v0.0.19; inicio con Google (web y APK, `@capacitor-firebase/authentication` como ANote...) desde la v0.0.20; Windows como PWA (instalar como app desde Edge/Chrome, atajos del ícono y de teclado, ventana ancha; sin `.exe`) desde la v0.0.21; más fórmulas (SUMAR.SI, CONTAR.SI, PROMEDIO.SI y .CONJUNTO, BUSCARV, BUSCARX, COINCIDIR, INDICE, HOY, AHORA, FECHA, DIA, MES, AÑO, CONCAT, UNIRCADENAS) desde la v0.0.22; tocar celdas para armar la fórmula, cuadradito para rellenar con series, Ctrl+D / Ctrl+R y cortar/pegar que corre las referencias desde la v0.0.23; bordes, fuente y tamaño de letra editables y tipo de cada campo en la Ficha (número, fecha con calendario, Sí/No, lista de opciones; al .xlsx como validación de datos) desde la v0.0.24; combinar celdas y ordenar filas desde la v0.0.25; Reporte con su propio Inmovilizar (aparte de la Grilla) y candado Movilizar / Volver a inmovilizar desde la v0.0.26; varias hojas por archivo, opcional (pestañas abajo, sincronizadas con Yjs) desde la v0.0.27; fórmulas que usan otra hoja (=Hoja2!A1), duplicar y mover hojas y .xlsx con todas las hojas (pregunta al importar) desde la v0.0.28; la Grilla dibuja solo las filas que se ven (planillas de miles de filas) desde la v0.0.29; también solo las columnas que se ven, y el Reporte solo las filas que se ven, desde la v0.0.30; Deshacer de las hojas (agregar, duplicar, renombrar, mover y borrar) desde la v0.0.31; hojas de Google en vivo, prueba chica (abrir una hoja de Google Sheets con el selector de Google y permiso `drive.file`, leer y escribir celda por celda con la API de Sheets, consulta cada 8 s; primera pestaña y valores) desde la v0.0.32 | [planillas](https://github.com/luchorcompartidos/planillas) |

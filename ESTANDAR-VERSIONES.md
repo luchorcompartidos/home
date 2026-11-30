@@ -1,6 +1,6 @@
 # Estándar de versiones — caja de apps
 
-Aplica a todas las apps (CVAPP, Cifrados PRO, ABM, Mi Panel, Softr.io Apps Launcher, CompareIt).
+Aplica a todas las apps (CVAPP, Cifrados PRO, ABM, Mi Panel, Softr.io Apps Launcher, CompareIt, TOQUE y las demás web).
 Única excepción: Recordatorios (APK), donde el número ya va compilado en la app (versionName).
 Ahí se suma la misma lógica en Kotlin (`Version.kt`): Changelog y aviso de versión nueva leyendo las
 Releases, con link para descargar el instalador (.apk adjunto). Su flujo es `compilar.yml`; sin etiqueta
@@ -61,6 +61,19 @@ minutos más en avisar. Caso de referencia: `ci.yml` de luchorcompartidos/planil
 - Si la app ya muestra su propio texto de versión, marcar ese elemento con `data-vs-open` (abre el diálogo sin
   cambiarle el texto). Dentro de Apps Script el aviso pide actualizar el script en lugar de recargar.
 - CompareIt: después de cambiar `index.html` hay que regenerar `apps-script/App.gs` (esquema + copia del HTML en base64).
+
+## Alta de un repo nuevo (checklist)
+
+1. En github.com/new: owner luchorcompartidos, **Public** (Pages gratis y lectura de Releases desde la app), sin template,
+   **sin README, .gitignore ni licencia** (vacío, para que Claude suba lo preparado sin conflictos).
+2. Si la app de Claude en GitHub está con "Only select repositories", sumar el repo nuevo
+   (GitHub → Settings → Applications → Claude → Configure); si no, GitHub rechaza la subida.
+3. Claude sube la primera versión (`index.html` con `<meta name="app-version" content="v0.0.1">`, `release.yml` y
+   `reemplazar-version.yml` de `plantilla/`, `DESARROLLO.md` y `README.md`). Con un repo vacío, la rama `main` recién
+   existe después de esa subida.
+4. Settings → Pages → "Deploy from a branch" → `main` / `(root)`.
+5. La primera Release toma el número escrito en el HTML (ej. v0.0.1); sin número, arranca en v0.1.0.
+   Caso de referencia: luchorcompartidos/toque (v0.0.1).
 
 ## Implementación de referencia
 
