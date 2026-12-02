@@ -78,8 +78,12 @@ minutos más en avisar. Caso de referencia: `ci.yml` de luchorcompartidos/planil
 **Repo pasado a una organización** (ej. TOQUE → `bandasapps/toque`, 2026-12): la app de Claude en GitHub tiene que estar
 instalada también en esa organización (si no, Claude puede leer pero no subir); actualizar `REPO` del bloque de versión y
 los links (README, DESARROLLO.md, mapa-apps.md). GitHub redirige el nombre viejo, pero conviene que el chat arranque con el
-repo nuevo. Si la lista de Releases muestra la anterior pero el tag nuevo existe, abrir `releases/tag/vX.Y.Z`: suele ser la
-página guardada (en TOQUE v0.1.7 el Release estaba bien creado).
+repo nuevo. **Ojo con la lista de Releases después del pase**: en TOQUE, el Release v0.1.7 (el primero creado ya en
+bandasapps) quedó bien creado (`releases/tag/v0.1.7`, `releases/latest`, la portada dice "Releases 27 · v0.1.7 Latest"),
+pero la lista `releases` (web y API) siguió mostrando 26, desde la v0.1.6. No era la página guardada: es el índice de GitHub.
+Recrearlo con **Reemplazar versión** (se puede pasar un SHA en `rama` para dejarlo en el mismo commit) no lo arregló.
+Si pasa: controlar `releases/tag/vX.Y.Z` y el contador de la portada; si están bien, no recrear más, esperar a la próxima
+Release y, si sigue, avisar al soporte de GitHub. Claude no puede crear ni editar Releases por la API: solo por los flujos.
 
 ## Implementación de referencia
 
