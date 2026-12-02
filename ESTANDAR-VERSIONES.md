@@ -75,6 +75,12 @@ minutos más en avisar. Caso de referencia: `ci.yml` de luchorcompartidos/planil
 5. La primera Release toma el número escrito en el HTML (ej. v0.0.1); sin número, arranca en v0.1.0.
    Caso de referencia: luchorcompartidos/toque (v0.0.1).
 
+**Repo pasado a una organización** (ej. TOQUE → `bandasapps/toque`, 2026-12): la app de Claude en GitHub tiene que estar
+instalada también en esa organización (si no, Claude puede leer pero no subir); actualizar `REPO` del bloque de versión y
+los links (README, DESARROLLO.md, mapa-apps.md). GitHub redirige el nombre viejo, pero conviene que el chat arranque con el
+repo nuevo. Si la lista de Releases muestra la anterior pero el tag nuevo existe, abrir `releases/tag/vX.Y.Z`: suele ser la
+página guardada (en TOQUE v0.1.7 el Release estaba bien creado).
+
 ## Implementación de referencia
 
 `index.html` de este repo (Mi Panel), bloque `Versión (estándar caja de apps)`,
