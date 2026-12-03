@@ -33,7 +33,8 @@ luchorcompartidos/planillas (v0.0.2) y de luchorcompartidos/notas (ANote..., v0.
 **Recomendado, para apps que compilan un APK con Gradle:** reintentar la compilación hasta 3 veces, con 60 s de espera
 (`for i in 1 2 3; do ./gradlew "$TASK" … && exit 0; sleep 60; done; exit 1`). Así el 429 pasajero de Maven Central
 ("Too Many Requests") se resuelve solo, sin *Re-run failed jobs*. Contra: un error real de compilación tarda unos
-minutos más en avisar. Caso de referencia: `ci.yml` de luchorcompartidos/planillas (v0.0.3).
+minutos más en avisar. Casos de referencia: `ci.yml` de luchorcompartidos/planillas (v0.0.3) y de luchorcompartidos/notas
+(ANote..., v0.6.0).
 
 ## Las tres piezas
 
