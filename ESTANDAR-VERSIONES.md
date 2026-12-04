@@ -50,6 +50,13 @@ espera creciente desde la v0.7.4).
    reciente de esa versión y el Changelog. Sin conexión usa la última copia guardada (localStorage).
 3. **Aviso de versión nueva**: si GitHub tiene una versión más alta que la del archivo,
    se muestra "Hay una versión nueva (vX.Y.Z), recargá" con botón Recargar.
+   **Cuándo consultar:** no solo al cargar. Una app que queda abierta (pestaña fija, web instalada y sobre todo un APK,
+   que Android trae de segundo plano sin recargar) no se entera nunca si se consulta una sola vez al arrancar: consultar
+   también al volver a la app (`visibilitychange`; en Capacitor además `App` `resume`) y cada 30 min, con un mínimo de
+   10 min entre consultas (la API de GitHub sin cuenta deja 60 por hora por IP). **APK (Capacitor):** la versión nueva
+   se puede bajar dentro de la app y dejarla lista para instalar con un toque (Android siempre pide confirmar), con un
+   plugin propio. Caso de referencia: luchorcompartidos/notas (ANote..., v0.7.5: `src/actualizar.js` y
+   `android-extra/java/ActualizadorPlugin.java`; detalle de Android 5/6 en `plantilla/APK-DISPOSITIVOS-VIEJOS.md`, sección 8).
 
 ## Plantillas (carpeta `plantilla/`)
 
