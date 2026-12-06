@@ -7,7 +7,7 @@ flowchart LR
         CV["CVAPP<br/><small>En uso</small>"]
         CIF["Cifrados PRO<br/><small>En uso</small>"]
         REC["Recordatorios (Android APK)<br/><small>En uso</small>"]
-        ABM["ABM Registros<br/><small>Prototipo</small>"]
+        ABM["ABM Registros<br/>Instalable como app (PWA)<br/><small>Prototipo</small>"]
         PANEL["Mi Panel<br/>Portal de apps y accesos<br/><small>Prototipo</small>"]
         SOFTRL["Softr.io Apps Launcher<br/><small>Idea</small>"]
         SUPER["Super (Góndola)<br/>Comparador de precios<br/><small>Prototipo</small>"]
@@ -63,7 +63,7 @@ flowchart LR
 | CVAPP | En uso | — | [cvapp](https://github.com/luchorcompartidos/cvapp) |
 | Cifrados PRO | En uso | — | [cifrados](https://github.com/luchorcompartidos/cifrados) |
 | Recordatorios (Android APK) | En uso | — | [recordatorios](https://github.com/luchorcompartidos/recordatorios) |
-| ABM Registros | Prototipo | Google Sheets | [abm](https://github.com/luchorcompartidos/abm) |
+| ABM Registros | Prototipo (v0.5.4) | Google Sheets; PWA instalable (manifest, íconos, service worker con copia para abrir sin conexión, ⚙️ → Instalar la app) desde la v0.5.4 | [abm](https://github.com/luchorcompartidos/abm) |
 | Mi Panel (Portal de apps y accesos) | Prototipo | Google Sheets | [home](https://github.com/luchorcompartidos/home) |
 | Softr.io Apps Launcher | Idea | Softr.io | [softrapps](https://github.com/luchorcompartidos/softrapps) |
 | Super (Góndola) | Prototipo | Google Sheets | [super](https://github.com/luchorcompartidos/super) |
