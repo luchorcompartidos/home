@@ -3,8 +3,10 @@
 Aplica a todas las apps (CVAPP, Cifrados PRO, ABM, Mi Panel, Softr.io Apps Launcher, CompareIt, TOQUE y las demás web).
 Única excepción: Recordatorios (APK), donde el número ya va compilado en la app (versionName).
 Ahí se suma la misma lógica en Kotlin (`Version.kt`): Changelog y aviso de versión nueva leyendo las
-Releases, con link para descargar el instalador (.apk adjunto). Su flujo es `compilar.yml`; sin etiqueta
-compila de prueba (APK en Artifacts) en lugar de solo avisar.
+Releases; desde el aviso se descarga e instala (ver «APK nativo (Kotlin)» más abajo). Su flujo es `compilar.yml`;
+sin etiqueta compila de prueba (APK en Artifacts) en lugar de solo avisar. El Changelog es **solo** el de las
+Releases: no mantener además un historial escrito a mano en la app (en Recordatorios quedó con otra numeración,
+1.0–2.4, y confundía; se quitó en v1.2.5).
 
 ## Numeración (SemVer, siempre tres números)
 
@@ -57,6 +59,17 @@ espera creciente desde la v0.7.4).
    se puede bajar dentro de la app y dejarla lista para instalar con un toque (Android siempre pide confirmar), con un
    plugin propio. Caso de referencia: luchorcompartidos/notas (ANote..., v0.7.5: `src/actualizar.js` y
    `android-extra/java/ActualizadorPlugin.java`; detalle de Android 5/6 en `plantilla/APK-DISPOSITIVOS-VIEJOS.md`, sección 8).
+   **APK nativo (Kotlin):** caso de referencia luchorcompartidos/recordatorios (v1.2.5, `Version.kt`): `Actualizador`
+   baja el .apk con `DownloadManager` (progreso en la bandeja) y al terminar abre el instalador de Android
+   (permiso `REQUEST_INSTALL_PACKAGES`; la primera vez Android pide «Permitir de esta fuente»); con la app cerrada deja
+   una notificación «Tocá para instalar». Además revisa dos veces por día con una alarma inexacta y notifica una sola
+   vez por versión, así el aviso llega aunque no se abra la app.
+   **Si la API no responde** (límite de 60 por hora por IP: en datos móviles muchos comparten IP), leer el número desde
+   la redirección de `https://github.com/<usuario>/<repo>/releases/latest` (sin seguirla: el `Location` termina en
+   `/tag/vX.Y.Z`); así el número más reciente no queda viejo en la caché.
+   **Link fijo a la última versión (APK):** subir en cada Release, además de `<app>-X.Y.Z.apk`, una copia `<app>.apk`:
+   `https://github.com/<usuario>/<repo>/releases/latest/download/<app>.apk` baja siempre la última (Mi Panel sigue
+   tomando el primer .apk de la última Release; los dos son iguales).
 
 ## Plantillas (carpeta `plantilla/`)
 
