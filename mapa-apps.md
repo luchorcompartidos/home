@@ -60,7 +60,7 @@ flowchart LR
 
 | App | Estado | Se conecta con | Repo |
 |---|---|---|---|
-| CVAPP | En uso | — | [cvapp](https://github.com/luchorcompartidos/cvapp) |
+| CVAPP | En uso (v0.23.0) | —; PDF con el texto en orden de lectura (ATS, copiar y pegar) desde la v0.23.0 | [lucho](https://github.com/luchorcompartidos/lucho) (publicada en [lucho/CVAPP](https://luchorcompartidos.github.io/lucho/CVAPP)) |
 | Cifrados PRO | En uso | — | [cifrados](https://github.com/luchorcompartidos/cifrados) |
 | Recordatorios (Android APK) | En uso | — | [recordatorios](https://github.com/luchorcompartidos/recordatorios) |
 | ABM Registros | Prototipo (v0.5.4) | Google Sheets; PWA instalable (manifest, íconos, service worker con copia para abrir sin conexión, ⚙️ → Instalar la app) desde la v0.5.4 | [abm](https://github.com/luchorcompartidos/abm) |
