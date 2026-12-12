@@ -115,7 +115,9 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 | Actions (WhatsApp) | APK | Pendiente |
 | Reproductor | APK + web + Windows (Flutter) | Pendiente: primera prueba de `actualizador_flutter.dart` |
 | multigdrive | Windows + web + APK (Flutter) | Pendiente |
-| Mi Panel (home), CVAPP (lucho), Cifrados, Super, JobPost, Random, FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
+| Mi Panel (home) | Web | ✅ v0.3.0 (falta la prueba del usuario). Aviso propio (`loadRels`, con «Ocultar» y el `#dlg` que usa el portal) llevado a las reglas del bloque: recarga sola al abrir (8 s, sin tocar, una vez por versión), texto de web instalada y consulta cada 30 min. Sin `.js`/`.css` aparte |
+| CVAPP (lucho) | Web | ✅ v0.24.0 (falta la prueba del usuario). Bloque nuevo tal cual en los 4 HTML (CVAPP, CVAPP2, CV1, index). Sin `.js`/`.css` aparte (solo CDN) |
+| Cifrados, Super, JobPost, Random, FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
 
 ## Plantillas (carpeta `plantilla/`)
 
