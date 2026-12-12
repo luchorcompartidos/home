@@ -117,7 +117,9 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 | multigdrive | Windows + web + APK (Flutter) | Pendiente |
 | Mi Panel (home) | Web | ✅ v0.3.0 (falta la prueba del usuario). Aviso propio (`loadRels`, con «Ocultar» y el `#dlg` que usa el portal) llevado a las reglas del bloque: recarga sola al abrir (8 s, sin tocar, una vez por versión), texto de web instalada y consulta cada 30 min. Sin `.js`/`.css` aparte |
 | CVAPP (lucho) | Web | ✅ v0.24.0 (falta la prueba del usuario). Bloque nuevo tal cual en los 4 HTML (CVAPP, CVAPP2, CV1, index). Sin `.js`/`.css` aparte (solo CDN) |
-| Cifrados, Super, JobPost, Random, FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
+| Cifrado PRO (cifrado) | Web | ✅ v0.38.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN = "abrirChangelog"`, su Changelog propio). Sin `.js`/`.css` aparte ni service worker |
+| Super (Góndola) | Web + PWA | ✅ v0.11.0 (falta la prueba del usuario). Bloque nuevo; `sw.js` con la regla de `plantilla/sw.js` (lo propio primero de la red, registrado con `?v=`), más lo propio: catálogo SEPA primero de la copia y actualiza en segundo plano; tipografías, ZXing y catálogo en una caché aparte que no se borra en cada versión |
+| JobPost, Random, FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
 
 ## Plantillas (carpeta `plantilla/`)
 

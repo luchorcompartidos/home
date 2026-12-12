@@ -63,7 +63,7 @@ flowchart LR
 | App | Estado | Se conecta con | Repo |
 |---|---|---|---|
 | CVAPP | En uso (v0.23.2) | —; PDF con el texto en orden de lectura (ATS, copiar y pegar) desde la v0.23.0; «Guardar CV → PDF» con la fuente real del CV, título = nombre del archivo e «Importar PDF» (Completa / Sólo Texto) desde la v0.23.1; «Guardar CV» baja además un .zip (archivo + Datos + Configuración en .json) desde la v0.23.2 | [lucho](https://github.com/luchorcompartidos/lucho) (publicada en [lucho/CVAPP](https://luchorcompartidos.github.io/lucho/CVAPP)) |
-| Cifrados PRO | En uso | — | [cifrados](https://github.com/luchorcompartidos/cifrados) |
+| Cifrados PRO | En uso | — | [cifrado](https://github.com/luchorcompartidos/cifrado) |
 | Recordatorios (Android APK) | En uso | — | [recordatorios](https://github.com/luchorcompartidos/recordatorios) |
 | ABM Registros | Prototipo (v0.5.4) | Google Sheets; PWA instalable (manifest, íconos, service worker con copia para abrir sin conexión, ⚙️ → Instalar la app) desde la v0.5.4 | [abm](https://github.com/luchorcompartidos/abm) |
 | Mi Panel (Portal de apps y accesos) | Prototipo | Google Sheets | [home](https://github.com/luchorcompartidos/home) |
