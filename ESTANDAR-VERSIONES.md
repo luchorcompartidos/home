@@ -82,10 +82,16 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 | Web instalada (PWA) | Igual; el texto dice «tocá Recargar (o cerrá y volvé a abrir la app)» | `sw.js`: todo lo propio, primero de la red (revalidando la caché HTTP); copia solo sin conexión | `version-bloque.html` + `sw.js` |
 | APK (Capacitor / Kotlin) | Aviso al abrir, al volver y cada 30 min; baja el .apk y abre el instalador (Android siempre pide confirmar) | No puede instalarse sola: el aviso aparece al abrir; si falla, link fijo `releases/latest/download/<app>.apk` | ANote... (`src/actualizar.js`), Recordatorios (`Version.kt`) |
 | APK (Flutter) | Aviso; abre el link fijo del .apk | Igual que arriba | `actualizador_flutter.dart` |
-| Windows `.exe` (Flutter) | Aviso; «Actualizar» baja `<app>-windows.zip`, cierra la app, reemplaza los archivos y la vuelve a abrir (con `<app>-setup.exe`, abre el instalador) | El aviso aparece al abrir; si falla, abre el Release | `actualizador_flutter.dart` (a probar en la primera app) |
+| Windows `.exe` (Flutter) | Aviso; «Actualizar» se hace igual que como se instaló: **instalada con el setup** (hay `unins000.exe` en su carpeta) → baja `<app>-setup.exe` y lo corre en silencio; **portable** → baja `<app>-windows.zip` y reemplaza los archivos. En los dos casos cierra la app y la vuelve a abrir sola | El aviso aparece al abrir; si falla, abre el Release | `actualizador_flutter.dart` + `instalador-windows.iss` (a probar en la primera app) |
 
-- **Release con archivos por plataforma**: `<app>-X.Y.Z.apk` + copia `<app>.apk`; para Windows `<app>-windows.zip`
-  (carpeta portable de `build/windows/x64/runner/Release`) o `<app>-setup.exe`. Sin esos nombres, el aviso solo abre el Release.
+- **Release con archivos por plataforma**: `<app>-X.Y.Z.apk` + copia `<app>.apk`; para Windows, **los dos**:
+  `<app>-setup.exe` (instalador, la forma recomendada) y `<app>-windows.zip` (portable). Sin esos nombres, el aviso solo abre el Release.
+- **Windows: qué es cada archivo.** Una app Flutter de Windows no es un `.exe` suelto: es la carpeta
+  `build/windows/x64/runner/Release` (el `.exe`, `flutter_windows.dll`, las `.dll` de los complementos y `data/`); el `.exe` solo
+  no arranca. El `.zip` es esa carpeta tal cual (portable: se descomprime y se usa). El setup copia esa misma carpeta, crea los
+  accesos y la entrada para desinstalar. **Setup "solo para este usuario"** (`PrivilegesRequired=lowest`, en
+  `%LOCALAPPDATA%\Programs`): no pide permiso de administrador, así la actualización silenciosa no frena. `AppId` fijo por app:
+  cada setup nuevo reemplaza al anterior. Plantilla: `plantilla/instalador-windows.iss` (Inno Setup, compila en Actions con `iscc`).
 - **Web con `.js`/`.css` aparte y sin service worker**: la recarga con `?v=` trae la página nueva, pero los archivos
   sueltos pueden salir de la caché del navegador (GitHub Pages guarda 10 min): enlazarlos con `?v=<app-version>` o sumar `sw.js`.
 - **Apps Script**: no recarga sola; el aviso pide actualizar el script.
@@ -114,6 +120,7 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
   y copiarlos a `.github/workflows/`.
 - `sw.js`: service worker genérico para web instalable (cambiar `PREFIJO` y `SHELL`).
 - `actualizador_flutter.dart`: aviso y actualización para apps Flutter (Windows, APK y web); cambiar `REPO` y `APP`.
+- `instalador-windows.iss`: setup de Windows con Inno Setup (solo para este usuario, actualizable en silencio); cambiar los cuatro `#define`.
 - `version-bloque.html`: bloque autónomo (estilos + aviso + diálogo + script). Para pasar una app al bloque nuevo:
   reemplazar todo entre `<!-- ===== Versión (estándar caja de apps)` y `<!-- ===== fin bloque Versión ===== -->`. Se pega antes de `</body>`,
   cambiando `__REPO__` y `__LOG_FN__` (nombre de la función de Changelog propia de la app, o vacío para

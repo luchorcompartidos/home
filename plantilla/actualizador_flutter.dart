@@ -10,9 +10,12 @@
 //    Si la API no responde, lee el número de la redirección de github.com/<repo>/releases/latest.
 //  - Si hay una versión más alta que la instalada, avisa (onNueva) con la versión y el link del Release.
 //  - actualizar():
-//      Windows: baja el asset "<APP>-windows.zip" (app portable) y deja un script de PowerShell que espera a que
-//               la app se cierre, reemplaza los archivos y la vuelve a abrir; después cierra la app.
-//               Si el Release trae "<APP>-setup.exe" (instalador), lo baja, lo abre y cierra la app.
+//      Windows: se actualiza igual que como se instaló (el Release trae los dos: "<APP>-setup.exe" y "<APP>-windows.zip").
+//               - Instalada con el setup (en su carpeta está unins000.exe): baja el setup nuevo y lo corre en silencio
+//                 (sin asistente ni permiso de administrador si el setup es "solo para este usuario"), y vuelve a abrir la app.
+//               - Portable: baja el .zip, espera a que la app se cierre, reemplaza los archivos y la vuelve a abrir.
+//               En los dos casos deja un script de PowerShell que hace el trabajo y cierra la app.
+//               Setup: plantilla/instalador-windows.iss (Inno Setup).
 //      Android: abre el link fijo releases/latest/download/<APP>.apk (el navegador lo baja; Android pide confirmar).
 //               Para bajar e instalar dentro de la app, ver «APK nativo (Kotlin)» en ESTANDAR-VERSIONES.md.
 //      Web:     recarga la página con ?v=<hora> (evita la copia vieja de la caché).
@@ -137,21 +140,31 @@ class Actualizador {
         final setup = v.assets['$APP-setup.exe'];
         final zip = v.assets['$APP-windows.zip'];
         final tmp = (await getTemporaryDirectory()).path;
-        if (setup != null) {
+        final exe = Platform.resolvedExecutable;
+        final carpeta = File(exe).parent.path;
+        // Se actualiza igual que como se instaló: si en la carpeta está el desinstalador de Inno Setup,
+        // la instaló el setup → setup nuevo (silencioso). Si no, es la portable → .zip.
+        final instaladaConSetup = File('$carpeta\\unins000.exe').existsSync();
+        String? script;
+        if (setup != null && (instaladaConSetup || zip == null)) {
           final f = File('$tmp\\$APP-setup.exe');
           await f.writeAsBytes((await http.get(Uri.parse(setup))).bodyBytes);
-          await Process.start(f.path, const [], mode: ProcessStartMode.detached);
-          exit(0);
-        }
-        if (zip != null) {
+          // Instalada con setup: sin ventanas (/VERYSILENT) y se vuelve a abrir sola.
+          // Portable sin .zip en el Release: setup normal (con asistente), para que el usuario elija.
+          final args = instaladaConSetup
+              ? "'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-'"
+              : "'/SP-'";
+          script = """
+try { Wait-Process -Id $pid -Timeout 60 -ErrorAction SilentlyContinue } catch {}
+\$p = Start-Process -FilePath "${f.path}" -ArgumentList $args -Wait -PassThru
+if (\$p.ExitCode -eq 0) { Start-Process -FilePath "$exe" }
+""";
+        } else if (zip != null) {
           final f = File('$tmp\\$APP-windows.zip');
           await f.writeAsBytes((await http.get(Uri.parse(zip))).bodyBytes);
-          final exe = Platform.resolvedExecutable;
-          final carpeta = File(exe).parent.path;
-          final ps1 = File('$tmp\\$APP-actualizar.ps1');
           // Espera a que esta app se cierre, descomprime encima de la carpeta y la vuelve a abrir.
           // Si el zip trae una carpeta raíz, se copia su contenido.
-          await ps1.writeAsString('''
+          script = """
 \$ErrorActionPreference = "Stop"
 try { Wait-Process -Id $pid -Timeout 60 -ErrorAction SilentlyContinue } catch {}
 \$dst = "$carpeta"
@@ -163,7 +176,11 @@ Expand-Archive -Path "${f.path}" -DestinationPath \$tmp -Force
 if (\$hijos.Count -eq 1 -and \$hijos[0].PSIsContainer) { \$src = \$hijos[0].FullName }
 Copy-Item -Path (Join-Path \$src "*") -Destination \$dst -Recurse -Force
 Start-Process -FilePath "$exe"
-''');
+""";
+        }
+        if (script != null) {
+          final ps1 = File('$tmp\\$APP-actualizar.ps1');
+          await ps1.writeAsString(script);
           await Process.start('powershell',
               ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1.path],
               mode: ProcessStartMode.detached);
