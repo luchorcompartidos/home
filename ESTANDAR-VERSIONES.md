@@ -107,7 +107,7 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 |---|---|---|
 | LISTAS | Web + PWA | ✅ v0.1.0 (prueba de referencia) |
 | ANote... (notas) | Web + PWA + APK | ✅ v0.8.0 (falta la prueba del usuario). Web: reglas del bloque dentro de su aviso propio (`src/actualizar.js`, compartido con el APK); `sw.js` generado por `vite.config.js` con la regla de `plantilla/sw.js` (`assets/` con hash, primero caché). APK: ya consultaba al abrir, al volver y cada 30 min (v0.7.5) |
-| Planillas | Web + PWA + APK | Pendiente |
+| Planillas | Web + PWA + APK | ✅ v0.3.0 (falta la prueba del usuario). Igual que ANote... v0.8.0: `src/actualizar.js` (copia) con las reglas del bloque en su aviso propio (además, no recarga sola si se está escribiendo); `sw.js` de `vite.config.js` con la regla de `plantilla/sw.js`; APK con el plugin `Actualizador` (copia de `ActualizadorPlugin.java`), consulta al abrir, al volver y cada 30 min, baja solo con Wi-Fi (se elige en el diálogo de la versión); Release con copia `planillas.apk` |
 | TOQUE | Web + PWA | Pendiente |
 | ABM Registros | Web + PWA (+ Apps Script) | Pendiente |
 | Recordatorios | APK (Kotlin) | Revisar: ya es la referencia (`Version.kt`); confirmar consulta al volver y cada 30 min |
