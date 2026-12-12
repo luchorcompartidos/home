@@ -1,8 +1,9 @@
 // Actualizador (estándar caja de apps) — referencia para apps Flutter: Windows (.exe), Android (APK) y web.
-// Copiar a lib/actualizador.dart y cambiar REPO y APP. Estado: plantilla de referencia, se prueba en la
-// primera app que la use (Reproductor o multigdrive) y se corrige acá lo que salga.
+// Copiar a lib/actualizador.dart y cambiar REPO y APP. Primera app que la usa: Reproductor (v0.1.0, 2026-12-12).
 //
-// Dependencias (pubspec.yaml): http, url_launcher, package_info_plus, path_provider.
+// Dependencias (pubspec.yaml): http, url_launcher, path_provider.
+// La versión instalada se pasa al crear el Actualizador: la misma con que se compiló
+// (--dart-define=APP_VERSION=X.Y.Z, o package_info_plus si la app ya lo usa). Si no es un número ("dev"), no avisa.
 //
 // Qué hace:
 //  - Consulta las Releases de GitHub al abrir, al volver a la app (resumed) y cada 30 min
@@ -22,7 +23,7 @@
 //    Si algo falla, abre la página del Release para bajarlo a mano.
 //
 // Uso (por ejemplo en el State de la pantalla principal):
-//   final act = Actualizador(onNueva: (n) => setState(() => nueva = n));
+//   final act = Actualizador(instalada: Config.appVersion, onNueva: (n) => setState(() => nueva = n));
 //   @override void initState() { super.initState(); act.iniciar(); }
 //   @override void dispose() { act.detener(); super.dispose(); }
 //   // y en la interfaz, si nueva != null: banda "Hay una versión nueva (${nueva!.tag})" + botón "Actualizar" → act.actualizar(nueva!)
@@ -34,7 +35,6 @@ import 'dart:io' show File, Platform, Process, ProcessStartMode, exit, pid;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -68,12 +68,13 @@ class Actualizador {
   AppLifecycleListener? _ciclo;
   DateTime _ultima = DateTime.fromMillisecondsSinceEpoch(0);
   String? _avisada;
-  String instalada = '';
+  final String instalada; // ej. "0.1.0" o "v0.1.0"; "dev" o vacío = no avisa
 
-  Actualizador({required this.onNueva});
+  Actualizador({required this.onNueva, required this.instalada});
+
+  bool get _conVersion => RegExp(r'^v?\d+\.\d+').hasMatch(instalada);
 
   Future<void> iniciar() async {
-    instalada = 'v${(await PackageInfo.fromPlatform()).version}';
     await consultar(forzar: true);
     _timer = Timer.periodic(const Duration(minutes: 30), (_) => consultar());
     _ciclo = AppLifecycleListener(onResume: () => consultar());
@@ -85,6 +86,7 @@ class Actualizador {
   }
 
   Future<VersionNueva?> consultar({bool forzar = false}) async {
+    if (!_conVersion) return null;
     if (!forzar && DateTime.now().difference(_ultima) < const Duration(minutes: 10)) return null;
     _ultima = DateTime.now();
     VersionNueva? v;
@@ -102,15 +104,26 @@ class Actualizador {
     } catch (_) {}
     if (v == null && !kIsWeb) {
       // Plan B (no en web: el navegador no deja leer la redirección): Location termina en /tag/vX.Y.Z
+      // Sin la API no se sabe la lista de archivos: se arma con los nombres del estándar.
+      final cliente = http.Client();
       try {
         final req = http.Request('GET', Uri.parse('https://github.com/$REPO/releases/latest'))..followRedirects = false;
-        final res = await http.Client().send(req).timeout(const Duration(seconds: 15));
+        final res = await cliente.send(req).timeout(const Duration(seconds: 15));
         final loc = res.headers['location'] ?? '';
         final m = RegExp(r'/tag/(v[\d.]+)$').firstMatch(loc);
-        if (m != null) v = VersionNueva(m.group(1)!, loc, const {});
-      } catch (_) {}
+        if (m != null) {
+          final tag = m.group(1)!;
+          final base = 'https://github.com/$REPO/releases/download/$tag';
+          v = VersionNueva(tag, loc, {
+            for (final n in ['$APP.apk', '$APP-setup.exe', '$APP-windows.zip']) n: '$base/$n',
+          });
+        }
+      } catch (_) {
+      } finally {
+        cliente.close();
+      }
     }
-    if (v != null && instalada.isNotEmpty && compararVersiones(v.tag, instalada) > 0) {
+    if (v != null && compararVersiones(v.tag, instalada) > 0) {
       if (_avisada != v.tag || forzar) {
         _avisada = v.tag;
         onNueva(v);
@@ -118,6 +131,15 @@ class Actualizador {
       return v;
     }
     return null;
+  }
+
+  /// Baja un archivo; si GitHub no lo tiene (404 u otro error) corta, para no guardar una página como si fuera el archivo.
+  Future<void> _bajar(String url, File destino) async {
+    final r = await http.get(Uri.parse(url)).timeout(const Duration(minutes: 10));
+    if (r.statusCode != 200 || r.bodyBytes.length < 100000) {
+      throw Exception('Descarga fallida (${r.statusCode}): $url');
+    }
+    await destino.writeAsBytes(r.bodyBytes, flush: true);
   }
 
   Future<void> _abrir(String url, {bool mismaVentana = false}) =>
@@ -133,7 +155,14 @@ class Actualizador {
         return;
       }
       if (Platform.isAndroid) {
-        await _abrir('https://github.com/$REPO/releases/latest/download/$APP.apk');
+        // Link fijo si el Release trae la copia <APP>.apk; si no, el primer .apk; si no hay, la página del Release.
+        String? apk = v.assets.containsKey('$APP.apk')
+            ? 'https://github.com/$REPO/releases/latest/download/$APP.apk'
+            : null;
+        for (final e in v.assets.entries) {
+          if (apk == null && e.key.toLowerCase().endsWith('.apk')) apk = e.value;
+        }
+        await _abrir(apk ?? v.paginaRelease);
         return;
       }
       if (Platform.isWindows) {
@@ -148,7 +177,7 @@ class Actualizador {
         String? script;
         if (setup != null && (instaladaConSetup || zip == null)) {
           final f = File('$tmp\\$APP-setup.exe');
-          await f.writeAsBytes((await http.get(Uri.parse(setup))).bodyBytes);
+          await _bajar(setup, f);
           // Instalada con setup: sin ventanas (/VERYSILENT) y se vuelve a abrir sola.
           // Portable sin .zip en el Release: setup normal (con asistente), para que el usuario elija.
           final args = instaladaConSetup
@@ -157,15 +186,16 @@ class Actualizador {
           script = """
 try { Wait-Process -Id $pid -Timeout 60 -ErrorAction SilentlyContinue } catch {}
 \$p = Start-Process -FilePath "${f.path}" -ArgumentList $args -Wait -PassThru
-if (\$p.ExitCode -eq 0) { Start-Process -FilePath "$exe" }
+if (\$p.ExitCode -eq 0) { Start-Process -FilePath "$exe" } else { Start-Process "${v.paginaRelease}" }
 """;
         } else if (zip != null) {
           final f = File('$tmp\\$APP-windows.zip');
-          await f.writeAsBytes((await http.get(Uri.parse(zip))).bodyBytes);
+          await _bajar(zip, f);
           // Espera a que esta app se cierre, descomprime encima de la carpeta y la vuelve a abrir.
           // Si el zip trae una carpeta raíz, se copia su contenido.
           script = """
 \$ErrorActionPreference = "Stop"
+trap { Start-Process -FilePath "$exe"; break }  # si algo falla, vuelve a abrir la versión que estaba
 try { Wait-Process -Id $pid -Timeout 60 -ErrorAction SilentlyContinue } catch {}
 \$dst = "$carpeta"
 \$tmp = Join-Path \$env:TEMP "$APP-nueva"
