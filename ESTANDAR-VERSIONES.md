@@ -121,7 +121,8 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 | Super (Góndola) | Web + PWA | ✅ v0.11.0 (falta la prueba del usuario). Bloque nuevo; `sw.js` con la regla de `plantilla/sw.js` (lo propio primero de la red, registrado con `?v=`), más lo propio: catálogo SEPA primero de la copia y actualiza en segundo plano; tipografías, ZXing y catálogo en una caché aparte que no se borra en cada versión |
 | JobPost | Web (+ Apps Script solo para la IA) | ✅ v0.2.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker |
 | Random | Web | ✅ v0.1.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker |
-| FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
+| FotosCompare | Web | ✅ v0.2.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker. Repo migrado a `CLAUDE.md` |
+| Softr Launcher (softrapps) | Web | ✅ v0.2.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker. Repo migrado a `CLAUDE.md` |
 
 ## Plantillas (carpeta `plantilla/`)
 
