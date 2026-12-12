@@ -71,13 +71,51 @@ espera creciente desde la v0.7.4).
    `https://github.com/<usuario>/<repo>/releases/latest/download/<app>.apk` baja siempre la última (Mi Panel sigue
    tomando el primer .apk de la última Release; los dos son iguales).
 
+## Actualización según la plataforma (vigente desde 2026-12-12)
+
+Objetivo, en todas las apps: **mientras la app está abierta**, avisar cuando hay una versión nueva; **al abrirla después de
+una actualización**, que cargue (o instale) la última. Si no se puede hacer solo, el aviso lleva al Release de esa plataforma.
+
+| Plataforma | Mientras está abierta | Al abrirla después de una actualización | Pieza de `plantilla/` |
+|---|---|---|---|
+| Web (pestaña) | Aviso «Hay una versión nueva → Recargar» (al abrir, al volver y cada 30 min) | Recarga sola una vez por versión si llegó una copia vieja y todavía no se tocó nada (primeros 8 s) | `version-bloque.html` (y `sw.js` si es instalable) |
+| Web instalada (PWA) | Igual; el texto dice «tocá Recargar (o cerrá y volvé a abrir la app)» | `sw.js`: todo lo propio, primero de la red (revalidando la caché HTTP); copia solo sin conexión | `version-bloque.html` + `sw.js` |
+| APK (Capacitor / Kotlin) | Aviso al abrir, al volver y cada 30 min; baja el .apk y abre el instalador (Android siempre pide confirmar) | No puede instalarse sola: el aviso aparece al abrir; si falla, link fijo `releases/latest/download/<app>.apk` | ANote... (`src/actualizar.js`), Recordatorios (`Version.kt`) |
+| APK (Flutter) | Aviso; abre el link fijo del .apk | Igual que arriba | `actualizador_flutter.dart` |
+| Windows `.exe` (Flutter) | Aviso; «Actualizar» baja `<app>-windows.zip`, cierra la app, reemplaza los archivos y la vuelve a abrir (con `<app>-setup.exe`, abre el instalador) | El aviso aparece al abrir; si falla, abre el Release | `actualizador_flutter.dart` (a probar en la primera app) |
+
+- **Release con archivos por plataforma**: `<app>-X.Y.Z.apk` + copia `<app>.apk`; para Windows `<app>-windows.zip`
+  (carpeta portable de `build/windows/x64/runner/Release`) o `<app>-setup.exe`. Sin esos nombres, el aviso solo abre el Release.
+- **Web con `.js`/`.css` aparte y sin service worker**: la recarga con `?v=` trae la página nueva, pero los archivos
+  sueltos pueden salir de la caché del navegador (GitHub Pages guarda 10 min): enlazarlos con `?v=<app-version>` o sumar `sw.js`.
+- **Apps Script**: no recarga sola; el aviso pide actualizar el script.
+
+### Relevamiento por app (etapas: una o dos apps por chat; actualizar esta tabla al terminar cada una)
+
+| App | Plataformas | Estado |
+|---|---|---|
+| LISTAS | Web + PWA | ✅ v0.1.0 (prueba de referencia) |
+| ANote... (notas) | Web + PWA + APK | Pendiente: pasar el bloque nuevo a la web; el APK ya tiene referencia (v0.7.5) |
+| Planillas | Web + PWA + APK | Pendiente |
+| TOQUE | Web + PWA | Pendiente |
+| ABM Registros | Web + PWA (+ Apps Script) | Pendiente |
+| Recordatorios | APK (Kotlin) | Revisar: ya es la referencia (`Version.kt`); confirmar consulta al volver y cada 30 min |
+| DiskCompare | APK | Pendiente |
+| Actions (WhatsApp) | APK | Pendiente |
+| Reproductor | APK + web + Windows (Flutter) | Pendiente: primera prueba de `actualizador_flutter.dart` |
+| multigdrive | Windows + web + APK (Flutter) | Pendiente |
+| Mi Panel (home), CVAPP (lucho), Cifrados, Super, JobPost, Random, FotosCompare, Softr Launcher | Web | Pendiente: pasar el bloque nuevo (cambio chico, se pueden juntar varias por chat) |
+
 ## Plantillas (carpeta `plantilla/`)
 
 - `release.yml` y `reemplazar-version.yml`: flujos genéricos. Reemplazar `__APP_FILE__`, `__ADJUNTOS__`,
   `__PLANILLA_URL__` (vacío si no hay planilla), `__PLANILLA_NOMBRE__` `__CON_PLANILLA__` (true/false) y `__DISPARAR_FLUJO__` (flujo de publicación a lanzar
   tras la Release, ej. `pages.yml`, si Pages se publica solo al crear Releases; vacío = ninguno),
   y copiarlos a `.github/workflows/`.
-- `version-bloque.html`: bloque autónomo (estilos + aviso + diálogo + script). Se pega antes de `</body>`,
+- `sw.js`: service worker genérico para web instalable (cambiar `PREFIJO` y `SHELL`).
+- `actualizador_flutter.dart`: aviso y actualización para apps Flutter (Windows, APK y web); cambiar `REPO` y `APP`.
+- `version-bloque.html`: bloque autónomo (estilos + aviso + diálogo + script). Para pasar una app al bloque nuevo:
+  reemplazar todo entre `<!-- ===== Versión (estándar caja de apps)` y `<!-- ===== fin bloque Versión ===== -->`. Se pega antes de `</body>`,
   cambiando `__REPO__` y `__LOG_FN__` (nombre de la función de Changelog propia de la app, o vacío para
   usar el de GitHub); en el encabezado va `<button id="verBtn" class="vs-ver" type="button">v—</button>`.
 
