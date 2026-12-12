@@ -95,13 +95,18 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 - **Web con `.js`/`.css` aparte y sin service worker**: la recarga con `?v=` trae la página nueva, pero los archivos
   sueltos pueden salir de la caché del navegador (GitHub Pages guarda 10 min): enlazarlos con `?v=<app-version>` o sumar `sw.js`.
 - **Apps Script**: no recarga sola; el aviso pide actualizar el script.
+- **App con aviso propio que comparte código web + APK (Capacitor)**: no pegar `version-bloque.html` (sumaría un segundo
+  aviso y en el APK pediría «recargá», que ahí no sirve); llevar sus reglas al aviso propio: recarga sola solo en la web
+  (primeros 8 s, sin tocar, una vez por versión), texto de la web instalada y recarga con `?v=`. Caso de referencia: ANote... v0.8.0.
+- **Web armada con Vite (archivos con hash en `assets/`)**: en el `sw.js`, `assets/` puede ir primero de la caché (cambian de
+  nombre en cada versión); el resto (página, manifest, íconos), primero de la red. Caso de referencia: `vite.config.js` de ANote...
 
 ### Relevamiento por app (etapas: una o dos apps por chat; actualizar esta tabla al terminar cada una)
 
 | App | Plataformas | Estado |
 |---|---|---|
 | LISTAS | Web + PWA | ✅ v0.1.0 (prueba de referencia) |
-| ANote... (notas) | Web + PWA + APK | Pendiente: pasar el bloque nuevo a la web; el APK ya tiene referencia (v0.7.5) |
+| ANote... (notas) | Web + PWA + APK | ✅ v0.8.0 (falta la prueba del usuario). Web: reglas del bloque dentro de su aviso propio (`src/actualizar.js`, compartido con el APK); `sw.js` generado por `vite.config.js` con la regla de `plantilla/sw.js` (`assets/` con hash, primero caché). APK: ya consultaba al abrir, al volver y cada 30 min (v0.7.5) |
 | Planillas | Web + PWA + APK | Pendiente |
 | TOQUE | Web + PWA | Pendiente |
 | ABM Registros | Web + PWA (+ Apps Script) | Pendiente |
