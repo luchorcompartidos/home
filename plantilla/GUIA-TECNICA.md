@@ -28,6 +28,9 @@
 - Una web no puede escribir ni hacer clic en otra página de otro sitio (por ejemplo, el alta de Google): para eso sirve un marcador `javascript:` que el usuario toca estando en esa página. Ejemplo: gocuentas, `nucleo/marcador-alta.js`.
 - **Celular (Chrome Android):** el campo URL del favorito corta en **5.000 caracteres** al pegar. Minificar con terser (`-c -m`) y escapar solo lo imprescindible (`%`, `#`, comillas, `<>`, barra invertida y lo que no sea ASCII); apuntar a menos de ~4.500. Que termine en `;void 0` y pedir al usuario que revise el final al pegarlo.
 - En Android solo se ejecuta desde la barra de direcciones (escribir el nombre del favorito y tocar la sugerencia); desde la lista de Favoritos no hace nada.
+- Achicar más: terser `--format quote_style=1` (las comillas simples no se escapan; las dobles ocupan 3) y pasar la configuración como literal JS con comillas simples, no JSON.
+- Pasar datos de la app al marcador: dentro de la dirección que la app abre (en Google, en `continue`, que se conserva en todas las pantallas). No usar `prompt()` ni leer el portapapeles al arrancar: en Android desde la barra de direcciones la página no tiene foco y `clipboard.readText()` falla; ofrecer un botón «Pegar» dentro de la página.
+- Para listas desplegables de frameworks (Material), simular el toque completo (`pointerdown`, `mousedown`, `pointerup`, `mouseup`, `click`), no solo `.click()`.
 - Sin comentarios `//` en el código del marcador (queda en una línea). Para cargar campos de frameworks, usar el setter nativo de `value` y disparar `input` y `change`.
 - Probar con Playwright sirviendo una copia simulada en la dirección real (`page.route`) y abriendo el marcador con `location.href = marcador`.
 
