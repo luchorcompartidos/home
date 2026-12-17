@@ -24,6 +24,13 @@
 - Una web (también instalada como PWA) **no puede abrir el Explorador de archivos** ni conoce la ruta completa de la carpeta que eligió el usuario (solo su nombre y la ruta desde ahí). Alternativa: pedir una vez la ubicación de la carpeta (ej. `D:\Fotos`) y ofrecer «📋 Copiar ubicación» por archivo (`navigator.clipboard.writeText` y, si falla, `<textarea>` con `execCommand("copy")`); se pega en el Explorador con Ctrl+L. Para ver el archivo: «Abrir» en otra pestaña con `URL.createObjectURL` (caso FotosCompare v0.2.5).
 - Abrir una pestaña después de un `await` (leer un .zip, un archivo): el navegador la bloquea. Abrirla vacía con `window.open("", "_blank")` **antes** del `await` y después poner `w.location.href`; si falla, `w.close()`. Un Blob sin `type` (sale así de un .zip) se descarga en vez de mostrarse: rearmarlo con el tipo según la extensión.
 
+## Marcadores (bookmarklets) para completar páginas de otros sitios
+- Una web no puede escribir ni hacer clic en otra página de otro sitio (por ejemplo, el alta de Google): para eso sirve un marcador `javascript:` que el usuario toca estando en esa página. Ejemplo: gocuentas, `nucleo/marcador-alta.js`.
+- **Celular (Chrome Android):** el campo URL del favorito corta en **5.000 caracteres** al pegar. Minificar con terser (`-c -m`) y escapar solo lo imprescindible (`%`, `#`, comillas, `<>`, barra invertida y lo que no sea ASCII); apuntar a menos de ~4.500. Que termine en `;void 0` y pedir al usuario que revise el final al pegarlo.
+- En Android solo se ejecuta desde la barra de direcciones (escribir el nombre del favorito y tocar la sugerencia); desde la lista de Favoritos no hace nada.
+- Sin comentarios `//` en el código del marcador (queda en una línea). Para cargar campos de frameworks, usar el setter nativo de `value` y disparar `input` y `change`.
+- Probar con Playwright sirviendo una copia simulada en la dirección real (`page.route`) y abriendo el marcador con `location.href = marcador`.
+
 ## Listas editables por un administrador
 - Listas que un administrador va a poder editar desde la app (zonas, categorías, tipos): no fijar los valores en las reglas de Firebase; validar solo la forma (texto de 1 a N caracteres, lista con tope). Si no, cada cambio de la lista obliga a volver a publicar las reglas (ejemplo: zonas del repo toque, desde la v0.0.14). Al cambiar valores que ya están guardados, pasar los viejos al leer (tabla de equivalencias) y dejar visibles los que no tienen equivalente, pidiendo que se elija uno nuevo.
 
