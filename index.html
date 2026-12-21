@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="v0.3.1">
+<meta name="app-version" content="v0.3.2">
 <title>Mi Panel</title>
 <style>
   :root{
@@ -70,6 +70,9 @@
   .vt td.v{font-weight:600}
   .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
   .vbar .bts{display:flex;gap:6px}
+  .vkey{margin-top:12px;font-size:13px}
+  .vkey .bts{display:flex;gap:6px}
+  .vkey input{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
   .vwrap{max-height:60vh;overflow:auto}
   footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px}
 </style>
@@ -131,6 +134,11 @@ let items = [], cfg = null, cat = "Todas", term = "";
 
 /* ---------- utilidades ---------- */
 const norm = s => (s ?? "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+/* Clave de GitHub opcional (la pega el usuario en «Versiones»; queda solo en este navegador).
+   Con clave: 5.000 consultas/hora; sin clave: 60/hora por dirección de internet. */
+const GH_KEY = "mipanel_gh_token";
+const ghToken = () => { try{ return localStorage.getItem(GH_KEY)||"" }catch{ return "" } };
+const ghHeaders = (sin) => { const h = {Accept:"application/vnd.github+json"}; const t = !sin && ghToken(); if(t) h.Authorization = "Bearer " + t; return h; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okColor = v => !!v && CSS.supports("color", v) ? v : "";
 const isUrl = v => /^https?:\/\//i.test(v);
@@ -253,7 +261,7 @@ async function ultimaApk(repo){
   let c={}; try{ c=JSON.parse(localStorage.getItem(APK_KEY)||"{}") }catch{}
   if(c[repo] && Date.now()-c[repo].t < APK_MIN*60000) return c[repo];
   try{
-    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:ghHeaders(),cache:"no-store"});
     if(!r.ok) throw new Error("HTTP "+r.status);
     const j = await r.json(), a = (j.assets||[]).find(x=>/\.apk$/i.test(x.name));
     if(!a) throw new Error("sin .apk");
@@ -371,7 +379,7 @@ function showVer(){
 function loadRels(){ if(!loading) loading = doLoadRels().finally(()=>{ loading = null }); return loading; }
 async function doLoadRels(){
   try{
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`,{headers:ghHeaders(),cache:"no-store"});
     if(!r.ok){ lastFail = true; return; }
     lastFail = false; relsAt = Date.now(); try{ localStorage.setItem(RELS_KEY+"_t", String(relsAt)) }catch{}
     rels = (await r.json()).filter(x=>!x.draft && !x.prerelease).map(x=>{
@@ -452,32 +460,48 @@ const p2 = n => String(n).padStart(2,"0");
 // Sufijo _AAAAMMDD_hh-mm_DddDDdeMmm (sin tildes), con la hora local de los datos
 function sufijo(t){ const d = new Date(t);
   return `_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}-${p2(d.getMinutes())}_${DIAS[d.getDay()]}${p2(d.getDate())}de${MESES[d.getMonth()]}`; }
+let ghLimite = null;   // motivo del último rechazo de GitHub (para mostrarlo)
 async function versionDe(repo){
-  const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+  const url = `https://api.github.com/repos/${repo}/releases/latest`;
+  let r = await fetch(url,{headers:ghHeaders(),cache:"no-store"});
+  if(r.status === 401 && ghToken()){ ghLimite = "La clave de GitHub guardada no es válida o venció."; r = await fetch(url,{headers:ghHeaders(true),cache:"no-store"}); }
   if(r.status === 404) return { tag:"", fecha:"", ok:true };          // repo sin Releases
-  if(!r.ok) throw new Error("HTTP " + r.status);
+  if(!r.ok){
+    const rest = r.headers.get("x-ratelimit-remaining"), reset = +r.headers.get("x-ratelimit-reset");
+    if((r.status === 403 || r.status === 429) && (rest === "0" || !rest))
+      ghLimite = "GitHub limitó las consultas" + (reset ? ` hasta las ${new Date(reset*1000).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}` : "") + (ghToken() ? "." : " (sin clave: 60 por hora). Con una clave de GitHub el límite pasa a 5.000.");
+    else if(!ghLimite) ghLimite = "GitHub respondió con error " + r.status + ".";
+    throw new Error("HTTP " + r.status);
+  }
   const j = await r.json(); return { tag:j.tag_name||"", fecha:j.published_at||j.created_at||"", ok:true };
 }
 // Consulta todas las apps; devuelve true solo si TODAS respondieron (datos al instante)
 async function actualizarVersiones(){
+  ghLimite = null;
   const prev = {}; ((vers && vers.filas)||[]).forEach(f=>prev[f.repo]=f);
   const res = await Promise.all(VERSIONES_APPS.map(async ([app,repo])=>{
     try{ return { app, repo, ...(await versionDe(repo)) }; }
     catch(e){ const p = prev[repo]; return { app, repo, tag:p?p.tag:"", fecha:p?p.fecha:"", ok:false }; }
   }));
   const fallas = res.filter(f=>!f.ok).length;
-  vers = { t: Date.now(), filas: res, fallas };
+  vers = { t: Date.now(), filas: res, fallas, motivo: ghLimite };
   try{ localStorage.setItem(VERS_KEY, JSON.stringify(vers)) }catch{}
   return fallas === 0;
 }
 function pintarVersiones(msg){
   const filas = (vers && vers.filas) || [];
   const tabla = filas.length ? `<div class="vwrap"><table class="vt"><thead><tr><th>App</th><th>Repo</th><th>Versión</th><th>Publicada</th></tr></thead><tbody>${
-    filas.map(f=>`<tr><td>${esc(f.app)}</td><td class="muted">${esc(f.repo)}</td><td class="v">${f.tag?esc(f.tag):'<span class="muted">sin versiones</span>'}${f.ok?"":' <span class="muted" title="No respondió: es el último dato conocido">⚠</span>'}</td><td class="muted">${f.fecha?fmtDT(f.fecha):""}</td></tr>`).join("")}</tbody></table></div>` : "";
-  const estado = msg || (vers ? `Datos actualizados: <b>${fmtDT(vers.t)}</b>${vers.fallas?` · ${vers.fallas} sin responder (⚠, último dato conocido)`:""}` : "Sin datos todavía.");
-  dialog(`<h3>Versiones de las apps</h3>${tabla}<div class="vbar"><span class="muted" id="vEst">${estado}</span><span class="bts"><button class="btn" type="button" id="vAct">↻ Actualizar</button><button class="btn" type="button" id="vExp">Exportar .xlsx</button><button class="btn" type="button" data-x>Cerrar</button></span></div>`);
+    filas.map(f=>`<tr><td>${esc(f.app)}</td><td class="muted">${esc(f.repo)}</td><td class="v">${f.tag?esc(f.tag):`<span class="muted">${f.ok?"sin versiones":"sin dato"}</span>`}${f.ok?"":` <span class="muted" title="${f.tag?"No respondió: es el último dato conocido":"No respondió y no hay un dato anterior"}">⚠</span>`}</td><td class="muted">${f.fecha?fmtDT(f.fecha):""}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const estado = msg || (vers ? `${vers.fallas?"Última consulta":"Datos actualizados"}: <b>${fmtDT(vers.t)}</b>${vers.fallas?` · ${vers.fallas} sin responder (⚠)${vers.motivo?`<br><b>${esc(vers.motivo)}</b>`:""}`:""}` : "Sin datos todavía.");
+  dialog(`<h3>Versiones de las apps</h3>${tabla}<div class="vbar"><span class="muted" id="vEst">${estado}</span><span class="bts"><button class="btn" type="button" id="vAct">↻ Actualizar</button><button class="btn" type="button" id="vExp">Exportar .xlsx</button><button class="btn" type="button" data-x>Cerrar</button></span></div>
+    <details class="vkey" ${ghToken()?"":"open"}><summary>Clave de GitHub: <b>${ghToken()?"guardada ✓":"sin clave"}</b></summary>
+    <p class="muted">Opcional. Sin clave, GitHub deja 60 consultas por hora (cada actualización usa ${VERSIONES_APPS.length}). Con una clave de solo lectura de repos públicos, 5.000. Se guarda solo en este navegador.</p>
+    <div class="bts"><input id="vTok" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn" type="button" id="vTokOk">Guardar</button>${ghToken()?'<button class="btn" type="button" id="vTokX">Quitar</button>':""}</div></details>`);
   $("#vAct").onclick = async ()=>{ pintarVersiones("Consultando GitHub…"); await actualizarVersiones(); pintarVersiones(); };
   $("#vExp").onclick = exportarVersiones;
+  $("#vTokOk").onclick = async ()=>{ const v = $("#vTok").value.trim(); if(!v) return;
+    try{ localStorage.setItem(GH_KEY, v) }catch{} pintarVersiones("Clave guardada. Consultando GitHub…"); await actualizarVersiones(); pintarVersiones(); };
+  const x = $("#vTokX"); if(x) x.onclick = ()=>{ if(!confirm("¿Quitar la clave de GitHub de este navegador?")) return; try{ localStorage.removeItem(GH_KEY) }catch{} pintarVersiones(); };
 }
 async function openVersiones(){
   pintarVersiones(vers ? null : "Consultando GitHub…");
@@ -496,7 +520,7 @@ async function exportarVersiones(){
   const [completo] = await Promise.all([actualizarVersiones(), cargarXlsx().catch(e=>e)]);
   pintarVersiones();
   if(!window.XLSX){ $("#vEst").textContent = "No se pudo cargar el generador de Excel (¿sin conexión?). No se exportó."; return; }
-  if(!completo && !confirm(`${vers.fallas} app(s) no respondieron (puede ser el límite de consultas de GitHub). Esas filas tendrían el último dato conocido, no el actual.\n\n¿Exportar igual?`)) return;
+  if(!completo && !confirm(`${vers.fallas} app(s) no respondieron.${vers.motivo?" "+vers.motivo:""} Esas filas tendrían el último dato conocido, no el actual.\n\n¿Exportar igual?`)) return;
   const filas = vers.filas.map(f=>({ "App":f.app, "Repo":f.repo, "Versión":f.tag||"sin versiones",
     "Publicada":f.fecha?fmtDT(f.fecha):"", "Dato actual":f.ok?"Sí":"No (último conocido)", "Link":`https://github.com/${f.repo}/releases` }));
   const ws = XLSX.utils.json_to_sheet(filas);
