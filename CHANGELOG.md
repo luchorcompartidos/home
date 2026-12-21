@@ -2,6 +2,7 @@
 
 > Una línea por versión, lo más nuevo arriba. El detalle de cada versión está en las Releases de GitHub.
 
+- v0.3.3 2026-12-21 — «Versiones» toma las apps de la planilla (columna «Repo» opcional, repo deducido de la URL, recuadro de tarjetas sin repo, columna «Origen»); la lista fija queda de transición.
 - v0.3.2 2026-12-21 — «Versiones»: clave de GitHub opcional (5.000 consultas/hora) y mensajes con el motivo real cuando GitHub no responde («sin dato», límite y hora).
 - v0.3.1 2026-12-21 — Botón «Versiones»: tabla con la última Release de cada app y «Exportar .xlsx» (actualiza antes; nombre con sufijo `_AAAAMMDD_hh-mm_DddDDdeMmm`).
 - (sin release) 2026-12-12 — Etapa 7: `plantilla/actualizador_flutter.dart` corregido en su primera prueba (Reproductor v0.1.0); tabla de `ESTANDAR-VERSIONES.md` al día (Reproductor hecho, Actions sin acceso al repo)
