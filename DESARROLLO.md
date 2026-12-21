@@ -15,8 +15,8 @@
 | URL publicada | https://luchorcompartidos.github.io/home/ |
 | Tipo | Web HTML (un solo archivo, `index.html`) |
 | Estado | En uso |
-| Última versión (Release) | v0.3.0 — 2026-12-12 |
-| Se conecta con | Google Sheets (pestañas «Accesos» y «Configuracion» publicadas como CSV); Releases de GitHub de las otras apps |
+| Última versión (Release) | v0.3.1 — 2026-12-21 |
+| Se conecta con | Google Sheets (pestañas «Accesos» y «Configuracion» publicadas como CSV); Releases de GitHub de las otras apps (avisos APK y botón «Versiones») |
 | Dispositivos viejos (Android 5/6) | No aplica (sin APK) |
 | Guías del repo home que aplican | ESTANDAR-VERSIONES.md |
 
@@ -26,11 +26,14 @@
 - En curso: falta la prueba del usuario.
 
 ## 3. Pendientes (en orden: el primero es la próxima tarea)
-1. Prueba del usuario (v0.3.0): con Mi Panel abierto, al salir una Release nueva aparece el aviso (al volver a la pestaña o a los 30 min); al abrirlo después carga solo la última (una vez por versión, si no se tocó nada en los primeros 8 s).
+1. Prueba del usuario (v0.3.1): botón «Versiones» → tabla con la última Release de cada app; «Exportar .xlsx» actualiza antes y baja `Versiones_apps_AAAAMMDD_hh-mm_DddDDdeMmm.xlsx`, que abre en Excel, Google Sheets y Planillas.
+2. Prueba del usuario (v0.3.0): con Mi Panel abierto, al salir una Release nueva aparece el aviso (al volver a la pestaña o a los 30 min); al abrirlo después carga solo la última (una vez por versión, si no se tocó nada en los primeros 8 s).
 - Resto de la etapa 5 (otras apps): ver la tabla de `ESTANDAR-VERSIONES.md`.
 
 ## 4. Decisiones vigentes
 - 2026-12-12 Mi Panel mantiene su aviso propio (`loadRels`, con botón «Ocultar» y el diálogo `#dlg` que usa el resto del portal) en lugar de pegar `plantilla/version-bloque.html`, pero con las mismas reglas: recarga sola al abrir (8 s, sin tocar, una vez por versión), texto de web instalada y consulta cada 30 min.
+
+- 2026-12-21 Versiones de las apps (v0.3.1): lista fija `VERSIONES_APPS` en `index.html` (sumar/quitar apps ahí). Al abrir usa lo guardado y consulta GitHub si tiene más de 10 min; «Exportar .xlsx» siempre vuelve a consultar todo antes de generar el archivo (SheetJS desde jsDelivr, carga al exportar). Nombre: sufijo `_AAAAMMDD_hh-mm_DddDDdeMmm` sin tildes (ej. `_20261221_12-46_Lun21deDic`), con la hora local de los datos. Si alguna app no responde (límite de 60 consultas/hora de GitHub sin cuenta), se marca ⚠ y se pide confirmar antes de exportar.
 
 ## 5. Datos técnicos de esta app
 - Archivos principales: `index.html` (la app; `index2.html` es otra variante sin número de versión).

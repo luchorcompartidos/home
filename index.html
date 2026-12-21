@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="v0.3.0">
+<meta name="app-version" content="v0.3.1">
 <title>Mi Panel</title>
 <style>
   :root{
@@ -65,6 +65,12 @@
   .upd .bts{display:flex;gap:6px;flex:none}
   .upd button.sec{background:transparent;color:inherit}
   .upd button{padding:7px 12px;border-radius:10px;border:1px solid #d97706;background:#d97706;color:#fff;font-size:14px;cursor:pointer}
+  .vt{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  .vt th,.vt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .vt td.v{font-weight:600}
+  .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+  .vbar .bts{display:flex;gap:6px}
+  .vwrap{max-height:60vh;overflow:auto}
   footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px}
 </style>
 </head>
@@ -77,6 +83,7 @@
     </div>
     <div class="tools">
       <input id="q" type="search" placeholder="Buscar…" autocomplete="off">
+      <button class="btn" id="versBtn" type="button" title="Versión publicada de cada app">Versiones</button>
       <button class="btn" id="refresh" type="button" title="Leer la hoja ahora, sin usar la copia guardada"><span class="spin">↻</span><span id="refreshTxt">Actualizar</span></button>
     </div>
   </header>
@@ -420,6 +427,86 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 window.addEventListener("online", ()=>loadRels());
 // Y cada 30 min, para la pestaña fija o la app instalada que queda abierta todo el día
 setInterval(()=>{ if(Date.now()-relsAt > 600000) loadRels(); }, 1800000);
+
+/* ---------- Versiones de todas las apps (última Release de cada repo) ----------
+   Para sumar o quitar una app: editar esta lista. Exporta .xlsx (Excel, Google Sheets, Planillas). */
+const VERSIONES_APPS = [
+  ["Recordatorios","luchorcompartidos/recordatorios"],["ANote","luchorcompartidos/notas"],
+  ["CVAPP","luchorcompartidos/lucho"],["Super (Góndola)","luchorcompartidos/super"],
+  ["Núcleo Android","luchorcompartidos/nucleo-android"],["TOQUE","bandasapps/toque"],
+  ["ABM Registros","luchorcompartidos/abm"],["Multi G-DRIVE","luchorcompartidos/multigdrive"],
+  ["Mi Panel","luchorcompartidos/home"],["FotosCompare","luchorcompartidos/fotoscompare"],
+  ["Job Post ATS Analizer","luchorcompartidos/jobpost"],["Softr.io Apps Launcher","luchorcompartidos/softrapps"],
+  ["Reproductor","luchorcompartidos/reproductor"],["DiskCompare","luchorcompartidos/diskcompare"],
+  ["Listas","luchorcompartidos/listas"],["Random","luchorcompartidos/random"],
+  ["DiskAlert","luchorcompartidos/diskalert"],["Programador de Mensajes","luchorcompartidos/mensajes"],
+  ["Museeker","luchorcompartidos/museeker"],["gocuentas","luchorcompartidos/gocuentas"],
+  ["Subsuelo","bandasapps/subsuelo"],["Calculadora de Alquiler","luchorcompartidos/alquiler"],
+  ["WAMedia","luchorcompartidos/wamedia"],["Coordinador","luchorcompartidos/coordinador"],
+  ["Cifrados PRO","luchorcompartidos/cifrados"],["Actions","luchorcompartidos/actions"]
+];
+const VERS_KEY = "mipanel_versiones_v1", VERS_AUTO_MIN = 10;
+let vers = null; try{ vers = JSON.parse(localStorage.getItem(VERS_KEY)||"null") }catch{}
+const DIAS = ["Dom","Lun","Mar","Mie","Jue","Vie","Sab"], MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const p2 = n => String(n).padStart(2,"0");
+// Sufijo _AAAAMMDD_hh-mm_DddDDdeMmm (sin tildes), con la hora local de los datos
+function sufijo(t){ const d = new Date(t);
+  return `_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}-${p2(d.getMinutes())}_${DIAS[d.getDay()]}${p2(d.getDate())}de${MESES[d.getMonth()]}`; }
+async function versionDe(repo){
+  const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(r.status === 404) return { tag:"", fecha:"", ok:true };          // repo sin Releases
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json(); return { tag:j.tag_name||"", fecha:j.published_at||j.created_at||"", ok:true };
+}
+// Consulta todas las apps; devuelve true solo si TODAS respondieron (datos al instante)
+async function actualizarVersiones(){
+  const prev = {}; ((vers && vers.filas)||[]).forEach(f=>prev[f.repo]=f);
+  const res = await Promise.all(VERSIONES_APPS.map(async ([app,repo])=>{
+    try{ return { app, repo, ...(await versionDe(repo)) }; }
+    catch(e){ const p = prev[repo]; return { app, repo, tag:p?p.tag:"", fecha:p?p.fecha:"", ok:false }; }
+  }));
+  const fallas = res.filter(f=>!f.ok).length;
+  vers = { t: Date.now(), filas: res, fallas };
+  try{ localStorage.setItem(VERS_KEY, JSON.stringify(vers)) }catch{}
+  return fallas === 0;
+}
+function pintarVersiones(msg){
+  const filas = (vers && vers.filas) || [];
+  const tabla = filas.length ? `<div class="vwrap"><table class="vt"><thead><tr><th>App</th><th>Repo</th><th>Versión</th><th>Publicada</th></tr></thead><tbody>${
+    filas.map(f=>`<tr><td>${esc(f.app)}</td><td class="muted">${esc(f.repo)}</td><td class="v">${f.tag?esc(f.tag):'<span class="muted">sin versiones</span>'}${f.ok?"":' <span class="muted" title="No respondió: es el último dato conocido">⚠</span>'}</td><td class="muted">${f.fecha?fmtDT(f.fecha):""}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const estado = msg || (vers ? `Datos actualizados: <b>${fmtDT(vers.t)}</b>${vers.fallas?` · ${vers.fallas} sin responder (⚠, último dato conocido)`:""}` : "Sin datos todavía.");
+  dialog(`<h3>Versiones de las apps</h3>${tabla}<div class="vbar"><span class="muted" id="vEst">${estado}</span><span class="bts"><button class="btn" type="button" id="vAct">↻ Actualizar</button><button class="btn" type="button" id="vExp">Exportar .xlsx</button><button class="btn" type="button" data-x>Cerrar</button></span></div>`);
+  $("#vAct").onclick = async ()=>{ pintarVersiones("Consultando GitHub…"); await actualizarVersiones(); pintarVersiones(); };
+  $("#vExp").onclick = exportarVersiones;
+}
+async function openVersiones(){
+  pintarVersiones(vers ? null : "Consultando GitHub…");
+  if(!vers || Date.now()-vers.t > VERS_AUTO_MIN*60000){ await actualizarVersiones(); if($("#dlg").open) pintarVersiones(); }
+}
+let xlsxLib = null;
+function cargarXlsx(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  return xlsxLib || (xlsxLib = new Promise((ok,mal)=>{ const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    s.onload = ()=>ok(window.XLSX); s.onerror = ()=>{ xlsxLib = null; mal(new Error("No se pudo cargar el generador de Excel")); };
+    document.head.appendChild(s); }));
+}
+async function exportarVersiones(){
+  pintarVersiones("Actualizando antes de exportar…");
+  const [completo] = await Promise.all([actualizarVersiones(), cargarXlsx().catch(e=>e)]);
+  pintarVersiones();
+  if(!window.XLSX){ $("#vEst").textContent = "No se pudo cargar el generador de Excel (¿sin conexión?). No se exportó."; return; }
+  if(!completo && !confirm(`${vers.fallas} app(s) no respondieron (puede ser el límite de consultas de GitHub). Esas filas tendrían el último dato conocido, no el actual.\n\n¿Exportar igual?`)) return;
+  const filas = vers.filas.map(f=>({ "App":f.app, "Repo":f.repo, "Versión":f.tag||"sin versiones",
+    "Publicada":f.fecha?fmtDT(f.fecha):"", "Dato actual":f.ok?"Sí":"No (último conocido)", "Link":`https://github.com/${f.repo}/releases` }));
+  const ws = XLSX.utils.json_to_sheet(filas);
+  ws["!cols"] = [{wch:24},{wch:34},{wch:14},{wch:18},{wch:20},{wch:52}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Versiones");
+  const nombre = "Versiones_apps" + sufijo(vers.t) + ".xlsx";
+  XLSX.writeFile(wb, nombre);
+  $("#vEst").innerHTML = `Exportado: <b>${esc(nombre)}</b>`;
+}
+$("#versBtn").onclick = openVersiones;
 showVer(); loadRels();
 
 load();
