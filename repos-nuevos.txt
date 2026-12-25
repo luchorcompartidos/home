@@ -1,3 +1,4 @@
 # Pedidos de repos nuevos. Cada renglón que se AGREGA crea un repo público con Pages activo
 # (flujo .github/workflows/crear-repo.yml). Formato:  nombre | descripción
 # Agregar solo repos que el usuario pidió. Borrar un renglón no borra el repo.
+sinonimos | Sinónimos y reemplazos de palabras, con definiciones de la RAE
