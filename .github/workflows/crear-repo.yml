@@ -1,0 +1,111 @@
+name: Crear repo nuevo
+
+# Crea un repo público en la cuenta y le activa GitHub Pages (main, raíz).
+# Se lanza de dos formas:
+#   1) Push a main que AGREGA renglones a repos-nuevos.txt ("nombre | descripción").
+#      Solo se miran los renglones agregados en ese push: un repo borrado después no se vuelve a crear.
+#   2) A mano: Actions > "Crear repo nuevo" > Run workflow.
+# Usa el secreto REPOS_TOKEN (token fine-grained del dueño: All repositories, Administration y Pages en escritura).
+# Este flujo NO borra, NO transfiere y NO cambia la visibilidad de ningún repo: no agregar esas órdenes acá.
+# Si el repo ya existe no lo toca; solo le activa Pages si le falta (sirve para reintentar una creación a medias).
+
+on:
+  push:
+    branches: [main]
+    paths: ["repos-nuevos.txt"]
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: "Nombre del repo (minúsculas, números, punto y guiones)"
+        required: true
+        type: string
+      descripcion:
+        description: "Descripción (opcional)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crear-repo
+  cancel-in-progress: false
+
+jobs:
+  crear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Crear repos y activar Pages
+        env:
+          GH_TOKEN: ${{ secrets.REPOS_TOKEN }}
+          CUENTA: ${{ github.repository_owner }}
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          AHORA: ${{ github.sha }}
+          NOMBRE: ${{ inputs.nombre }}
+          DESCRIPCION: ${{ inputs.descripcion }}
+        run: |
+          set -uo pipefail
+          nota() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo "$1"; }
+          if [ "$EVENTO" = "workflow_dispatch" ]; then
+            pedidos="$NOMBRE | $DESCRIPCION"
+          else
+            pedidos=$(git diff --unified=0 "$ANTES" "$AHORA" -- repos-nuevos.txt | grep '^+' | grep -v '^+++' | cut -c2- || true)
+          fi
+          if ! grep -Eqv '^[[:space:]]*(#|$)' <<< "$pedidos"; then
+            nota "Sin pedidos nuevos: no se hizo nada."
+            exit 0
+          fi
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error title=Falta el token::No está cargado el secreto REPOS_TOKEN en este repo (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if ! quien=$(gh api user --jq .login); then
+            echo "::error title=Token rechazado::GitHub no aceptó REPOS_TOKEN. Puede estar vencido: crear uno nuevo y actualizar el secreto."
+            exit 1
+          fi
+          if [ "$quien" != "$CUENTA" ]; then
+            echo "::error title=Token de otra cuenta::REPOS_TOKEN es de '$quien' y se esperaba '$CUENTA'."
+            exit 1
+          fi
+
+          fallas=0
+          while IFS= read -r renglon; do
+            renglon=${renglon%$'\r'}
+            case "$renglon" in ''|'#'*) continue ;; esac
+            nombre=$(cut -d'|' -f1 <<< "$renglon" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            desc=""; [[ "$renglon" == *"|"* ]] && desc=$(cut -d'|' -f2- <<< "$renglon" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            if ! grep -Eq '^[a-z0-9][a-z0-9._-]{0,59}$' <<< "$nombre"; then
+              echo "::error title=Nombre inválido::'$nombre': usar minúsculas, números, punto y guiones."; fallas=1; continue
+            fi
+
+            # 1) Repo
+            if salida=$(gh api "repos/$CUENTA/$nombre" --jq .default_branch 2>&1); then
+              rama="$salida"; nota "- **$nombre**: ya existía, no se modificó."
+            elif grep -q 'HTTP 404' <<< "$salida"; then
+              if ! rama=$(gh api -X POST user/repos -f name="$nombre" -f description="$desc" -F private=false -F auto_init=true --jq .default_branch); then
+                echo "::error title=No se pudo crear $nombre::Revisar que REPOS_TOKEN tenga Administration (Read and write)."; fallas=1; continue
+              fi
+              nota "- **$nombre**: creado, https://github.com/$CUENTA/$nombre"
+            else
+              echo "::error title=No se pudo consultar $nombre::$salida"; fallas=1; continue
+            fi
+
+            # 2) Pages (la rama puede tardar unos segundos en aparecer)
+            for _ in 1 2 3 4 5 6; do gh api "repos/$CUENTA/$nombre/branches/$rama" --silent 2>/dev/null && break; sleep 3; done
+            if gh api "repos/$CUENTA/$nombre/pages" --silent 2>/dev/null; then
+              nota "- **$nombre**: Pages ya estaba activo."
+            elif gh api -X POST "repos/$CUENTA/$nombre/pages" -f build_type=legacy -f "source[branch]=$rama" -f "source[path]=/" --silent; then
+              nota "- **$nombre**: Pages activado, https://$CUENTA.github.io/$nombre/"
+            else
+              echo "::error title=Pages sin activar en $nombre::El repo existe. Revisar que REPOS_TOKEN tenga Pages (Read and write) y All repositories, y volver a correr."; fallas=1
+            fi
+          done <<< "$pedidos"
+          exit $fallas

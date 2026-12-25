@@ -146,15 +146,18 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 
 ## Alta de un repo nuevo (checklist)
 
-1. En github.com/new: owner luchorcompartidos, **Public** (Pages gratis y lectura de Releases desde la app), sin template,
-   **sin README, .gitignore ni licencia** (vacío, para que Claude suba lo preparado sin conflictos).
+1. Claude agrega un renglón `nombre | descripción` a `repos-nuevos.txt` de este repo y lo sube a main con `[skip release]`
+   (solo repos que el usuario pidió en ese chat). El flujo `crear-repo.yml` crea el repo público, con un README inicial para
+   que exista `main`, y activa Pages (`main` / raíz). Usa el secreto `REPOS_TOKEN` (token fine-grained del usuario, vence:
+   si el flujo dice "Token rechazado", hay que renovarlo). No borra ni cambia repos existentes; no agregarle esas órdenes.
+   **Plan B, a mano:** `https://github.com/new?owner=luchorcompartidos&name=<repo>&visibility=public` y, después de la primera
+   subida, Settings → Pages → "Deploy from a branch" → `main` / `(root)`.
 2. Si la app de Claude en GitHub está con "Only select repositories", sumar el repo nuevo
    (GitHub → Settings → Applications → Claude → Configure); si no, GitHub rechaza la subida.
-3. Claude sube la primera versión (`index.html` con `<meta name="app-version" content="v0.0.1">`, `release.yml` y
-   `reemplazar-version.yml` de `plantilla/`, `DESARROLLO.md` y `README.md`). Con un repo vacío, la rama `main` recién
-   existe después de esa subida.
-4. Settings → Pages → "Deploy from a branch" → `main` / `(root)`.
-5. La primera Release toma el número escrito en el HTML (ej. v0.0.1); sin número, arranca en v0.1.0.
+3. Claude clona el repo nuevo y sube la primera versión sobre ese README (`index.html` con
+   `<meta name="app-version" content="v0.0.1">`, `release.yml` y `reemplazar-version.yml` de `plantilla/`, `CLAUDE.md`,
+   `DESARROLLO.md`, `CHANGELOG.md` y `README.md`).
+4. La primera Release toma el número escrito en el HTML (ej. v0.0.1); sin número, arranca en v0.1.0.
    Caso de referencia: luchorcompartidos/toque (v0.0.1).
 
 **Repo pasado a una organización** (ej. TOQUE → `bandasapps/toque`, 2026-12): la app de Claude en GitHub tiene que estar
