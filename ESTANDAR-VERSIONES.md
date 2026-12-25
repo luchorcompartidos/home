@@ -153,7 +153,8 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
    **Plan B, a mano:** `https://github.com/new?owner=luchorcompartidos&name=<repo>&visibility=public` y, después de la primera
    subida, Settings → Pages → "Deploy from a branch" → `main` / `(root)`.
 2. Si la app de Claude en GitHub está con "Only select repositories", sumar el repo nuevo
-   (GitHub → Settings → Applications → Claude → Configure); si no, GitHub rechaza la subida.
+   (GitHub → Settings → Applications → Claude → Configure); si no, GitHub rechaza la subida. Con "All repositories" este
+   paso no hace falta. Primer caso real del flujo: luchorcompartidos/sinonimos (2026-12-25).
 3. Claude clona el repo nuevo y sube la primera versión sobre ese README (`index.html` con
    `<meta name="app-version" content="v0.0.1">`, `release.yml` y `reemplazar-version.yml` de `plantilla/`, `CLAUDE.md`,
    `DESARROLLO.md`, `CHANGELOG.md` y `README.md`).
