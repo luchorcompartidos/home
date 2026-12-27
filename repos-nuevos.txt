@@ -2,3 +2,4 @@
 # (flujo .github/workflows/crear-repo.yml). Formato:  nombre | descripción
 # Agregar solo repos que el usuario pidió. Borrar un renglón no borra el repo.
 sinonimos | Sinónimos y reemplazos de palabras, con definiciones de la RAE
+cinemateca | Buscador del catálogo de películas y series, con filtros por plataforma, tipo y tags
