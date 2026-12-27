@@ -125,6 +125,7 @@ una actualización**, que cargue (o instale) la última. Si no se puede hacer so
 | Random | Web | ✅ v0.1.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker |
 | FotosCompare | Web + PWA | ✅ v0.2.4 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío; v0.2.0); instalable desde v0.2.4 con `sw.js` de la plantilla tal cual (caché `fotoscompare-`) y menú «📲 Instalar la app» (`beforeinstallprompt` o instrucciones); prueba `pruebas/prueba-pwa.py`. Sin `.js`/`.css` aparte. Repo migrado a `CLAUDE.md` |
 | Softr Launcher (softrapps) | Web | ✅ v0.2.0 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío). Sin `.js`/`.css` aparte ni service worker. Repo migrado a `CLAUDE.md` |
+| Cinemateca | Web | ✅ v0.0.1 (falta la prueba del usuario). Bloque nuevo tal cual (`LOG_FN` vacío), con colores propios. Sin `.js`/`.css` aparte ni service worker |
 
 ## Plantillas (carpeta `plantilla/`)
 
