@@ -3,3 +3,4 @@
 # Agregar solo repos que el usuario pidió. Borrar un renglón no borra el repo.
 sinonimos | Sinónimos y reemplazos de palabras, con definiciones de la RAE
 cinemateca | Buscador del catálogo de películas y series, con filtros por plataforma, tipo y tags
+fonoteca | Biblioteca de links de música: temas de YouTube, SoundCloud, Bandcamp y Spotify reunidos por artista, con listas y reproducción
