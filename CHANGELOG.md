@@ -2,6 +2,7 @@
 
 > Una línea por versión, lo más nuevo arriba. El detalle de cada versión está en las Releases de GitHub.
 
+- (sin release) 2026-12-29 — Fonoteca: repo creado con `crear-repo.yml`, sumada al mapa y a la tabla de versiones; `GUIA-TECNICA.md`: reproductores de música incrustados, arrastrar para ordenar, muchos ítems chicos en Firestore y YouTube desde Apps Script sin clave.
 - (sin release) 2026-12-25 — Flujo `crear-repo.yml` y `repos-nuevos.txt`: crean repos nuevos con Pages activo; checklist de alta actualizado en `ESTANDAR-VERSIONES.md`.
 - v0.3.3 2026-12-21 — «Versiones» toma las apps de la planilla (columna «Repo» opcional, repo deducido de la URL, recuadro de tarjetas sin repo, columna «Origen»); la lista fija queda de transición.
 - v0.3.2 2026-12-21 — «Versiones»: clave de GitHub opcional (5.000 consultas/hora) y mensajes con el motivo real cuando GitHub no responde («sin dato», límite y hora).
