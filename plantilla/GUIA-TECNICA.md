@@ -14,6 +14,8 @@
 
 - Navegador integrado de Claude: **no registra service workers** («An unknown error occurred when fetching the script», en todas las apps): la instalación y el uso sin conexión se prueban con Playwright y un servidor local. Además conserva los `.js` 10 min; para ver lo recién publicado, `fetch(archivo, { cache: "reload" })` de cada uno y recargar. Un sonido o video empieza solo después de un clic real (2026-12-29, caso Fonoteca v0.0.1).
 
+- Dirección del chat en curso (para el «Viene de» del cierre): `recent_chats` y `conversation_search` no lo listan; `read_conversation` con `conversation_id: "current"` y `max_turns: 1` devuelve su dirección (2026-12-29).
+
 ## Firebase: reglas pegadas a mano
 - Reglas de Firebase que se pegan a mano en la consola: poner una marca de versión (en las reglas, `match /reglasVer/{v} { allow get: if request.auth != null && v == 'N'; }`; en la app, una constante con N que se lee al entrar). Si responde "sin permiso", las publicadas son viejas: la app lo avisa con qué hacer, en lugar del genérico "sin permiso". Subir N en los dos lados con cada cambio de reglas (ejemplo: repo toque, desde la v0.0.13).
 
