@@ -58,6 +58,7 @@
 
 ## Datos guardados en el navegador (localStorage, IndexedDB)
 - Todas las apps publicadas en `usuario.github.io/<repo>` comparten el mismo origen, y con él la misma memoria: cualquiera de esas páginas (y los scripts de CDN que carga) puede leer lo que guardó otra, y el cupo es de todas. Claves con prefijo de la app y nunca datos personales sin cifrar. El navegador puede borrarla: ofrecer siempre una copia en archivo (análisis para CVAPP, 2026-12-30).
+- Si hacen falta datos personales: van en un archivo del usuario y en la memoria del navegador queda solo **cuál** es. `showOpenFilePicker` / `showSaveFilePicker` devuelven un permiso (`FileSystemFileHandle`) que se guarda tal cual en IndexedDB (no en localStorage); al volver, `queryPermission` y, desde un toque, `requestPermission`, y se relee sin elegirlo de nuevo. Solo Chrome y Edge, con https; en Firefox y Safari, `<input type="file">` y descarga. No pisar el archivo si no se leyó en esa sesión. Lo que se guarda en el navegador lleva una clave en el lugar de cada dato, no el dato (caso CVAPP v0.24.4: `persLoad`, `persSync`, `verStrip`).
 
 ## Web: ubicar o abrir archivos del equipo
 - Una web (también instalada como PWA) **no puede abrir el Explorador de archivos** ni conoce la ruta completa de la carpeta que eligió el usuario (solo su nombre y la ruta desde ahí). Alternativa: pedir una vez la ubicación de la carpeta (ej. `D:\Fotos`) y ofrecer «📋 Copiar ubicación» por archivo (`navigator.clipboard.writeText` y, si falla, `<textarea>` con `execCommand("copy")`); se pega en el Explorador con Ctrl+L. Para ver el archivo: «Abrir» en otra pestaña con `URL.createObjectURL` (caso FotosCompare v0.2.5).
@@ -107,6 +108,7 @@
 
 ## Texto editable que se muestra distinto de como se guarda
 - En un `contenteditable`, marcar lo que agrega la app con un `<span data-…>`; al salir del campo (`blur`), leerlo con esas marcas y redibujar solo si el campo ya no tiene el foco (redibujar mientras se escribe mueve el cursor). Si no cambió nada, no tocar el dato. Sin `inline-block` mientras se edita (`:focus` → `inline`): las teclas Inicio y Fin quedan encerradas en el bloque. En `beforeprint`, quitar el foco: con Ctrl+P se imprimiría lo que se está escribiendo, sin convertir (caso CVAPP, v0.24.2: `atsTitle`, `saveAtsTitle`).
+- Renglones: Chrome arma un `<div>` por cada Enter, `innerText` cuenta de más un renglón en blanco y, al volver a dibujar, los `\n` se juntan. Arreglo: en `keydown` de Enter, `preventDefault()` + `document.execCommand('insertLineBreak')` (deja un `<br>`), y dibujar siempre con `\n` → `<br>` (caso CVAPP v0.24.4).
 
 ## Word (.docx) con docx.js igual al PDF
 - Alto de renglón: calcularlo desde el CSS (px × interlineado × 15 = twips) con `lineRule: atLeast`. Los múltiplos (`line: 300`) dependen de la fuente y hacían pasar de 2 a 3 hojas. Word solo admite medios puntos: si el tamaño redondea para arriba, un `characterSpacing` de -2 o -3 deja los renglones cortando donde los corta el PDF. Para que un bloque no se parta entre hojas: `keepNext` en todos sus párrafos menos el último.
