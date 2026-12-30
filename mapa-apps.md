@@ -35,6 +35,7 @@ flowchart LR
         FB[("Firebase notas-pro-2026")]
         FBT[("Firebase toque-e3b8d")]
         MUSAPI(["MusicBrainz, ListenBrainz, Wikidata y Deezer (APIs públicas, sin clave)"])
+        GD[("Google Drive del usuario (carpeta oculta)")]
         PLATMUS(["YouTube, SoundCloud, Bandcamp y Spotify (reproductores oficiales y links)"])
     end
 
@@ -45,6 +46,7 @@ flowchart LR
     JOB -. opcional .-> GAS
     GAS --> IA
     CV -. JSON .-> JOB
+    CV -. opcional .-> GD
     FOTOS --> GF
     DISK -. WiFi .-> WIN
     ANOTE --> FB
@@ -66,14 +68,14 @@ flowchart LR
     class CV,CIF,REC,ANOTE enuso
     class ABM,PANEL,SUPER,JOB,RND,FOTOS,DISK,TOQUE,LST,MUS,CINE,FONO prototipo
     class SOFTRL,PLAN idea
-    class GS,SOFTR,GAS,IA,GF,WIN,FB,FBT,MUSAPI,PLATMUS servicio
+    class GS,SOFTR,GAS,IA,GF,WIN,FB,FBT,MUSAPI,GD,PLATMUS servicio
 ```
 
 **Referencias:** verde = En uso · amarillo = Prototipo · gris = Idea · azul = servicio externo
 
 | App | Estado | Se conecta con | Repo |
 |---|---|---|---|
-| CVAPP | En uso (v0.24.4) | —; PDF con el texto en orden de lectura (ATS, copiar y pegar) desde la v0.23.0; «Guardar CV → PDF» con la fuente real del CV, título = nombre del archivo e «Importar PDF» (Completa / Sólo Texto) desde la v0.23.1; «Guardar CV» baja además un .zip (archivo + Datos + Configuración en .json) desde la v0.23.2; formato ATS con fechas enteras y Word con las mismas hojas que el PDF y la fuente incrustada desde la v0.24.1, y con titular sin barras verticales y un dato de contacto por renglón desde la v0.24.2; en 2 columnas, la barra lateral larga sigue en la hoja siguiente desde la v0.24.3; «Mis versiones» (hasta 10 CV en el navegador, sin datos personales, con comparar y copiar) y «Mis datos personales» en un archivo del usuario desde la v0.24.4 | [lucho](https://github.com/luchorcompartidos/lucho) (publicada en [lucho/CVAPP](https://luchorcompartidos.github.io/lucho/CVAPP)) |
+| CVAPP | En uso (v0.24.5) | Google Drive del usuario, opcional (carpeta oculta `drive.appdata`, con el proyecto de Google Cloud de multigdrive): versiones y datos personales en todos los equipos desde la v0.24.5; PDF con el texto en orden de lectura (ATS, copiar y pegar) desde la v0.23.0; «Guardar CV → PDF» con la fuente real del CV, título = nombre del archivo e «Importar PDF» (Completa / Sólo Texto) desde la v0.23.1; «Guardar CV» baja además un .zip (archivo + Datos + Configuración en .json) desde la v0.23.2; formato ATS con fechas enteras y Word con las mismas hojas que el PDF y la fuente incrustada desde la v0.24.1, y con titular sin barras verticales y un dato de contacto por renglón desde la v0.24.2; en 2 columnas, la barra lateral larga sigue en la hoja siguiente desde la v0.24.3; «Mis versiones» (hasta 10 CV en el navegador, sin datos personales, con comparar y copiar) y «Mis datos personales» en un archivo del usuario desde la v0.24.4 | [lucho](https://github.com/luchorcompartidos/lucho) (publicada en [lucho/CVAPP](https://luchorcompartidos.github.io/lucho/CVAPP)) |
 | Cifrados PRO | En uso | — | [cifrado](https://github.com/luchorcompartidos/cifrado) |
 | Recordatorios (Android APK) | En uso | — | [recordatorios](https://github.com/luchorcompartidos/recordatorios) |
 | ABM Registros | Prototipo (v0.5.4) | Google Sheets; PWA instalable (manifest, íconos, service worker con copia para abrir sin conexión, ⚙️ → Instalar la app) desde la v0.5.4 | [abm](https://github.com/luchorcompartidos/abm) |
