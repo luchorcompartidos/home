@@ -21,6 +21,7 @@ flowchart LR
         MUS["Museeker<br/>Descubrir artistas encadenando criterios<br/>% de coincidencia, Red de músicos y escuchar en Spotify/YouTube<br/>Instalable como app (PWA)<br/><small>Prototipo</small>"]
         CINE["Cinemateca<br/>Buscador de películas y series con filtros<br/><small>Prototipo</small>"]
         FONO["Fonoteca<br/>Links de música de varias plataformas, reunidos por artista<br/>Listas mixtas, reproducción encadenada y archivos sin conexión<br/>Instalable como app (PWA)<br/><small>Prototipo</small>"]
+        PANT["Tiempo de Pantalla (Android APK)<br/>Botón y widget que rotan el tiempo de espera de la pantalla<br/><small>Prototipo</small>"]
         PLAN["Planillas (Web + APK + Windows)<br/>Hojas tipo Excel con vistas Reporte y Ficha<br/>Importa/exporta .xlsx y .csv; copiar/pegar con Excel<br/>Cuenta con Google o correo (la de ANote...), nube y compartir (invitación y link)<br/>Cambios de varios dispositivos fusionados por celda<br/>Alineación, inmovilizar filas/columnas y zoom<br/>Fórmulas en castellano (también BUSCARV, SUMAR.SI, fechas; tocando celdas) y formato de celda<br/>Rellenar arrastrando (series) y mover con referencias<br/>Bordes, fuente y tamaño; tipos de campo en la Ficha (número, fecha, Sí/No, lista)<br/>Varias hojas por archivo (opcional), con fórmulas entre hojas<br/>Planillas grandes: dibuja solo lo que se ve<br/>Deshacer / Rehacer general (también de las hojas)<br/>Hojas de Google en vivo (prueba): leer y escribir celda por celda<br/>En Windows: app instalable (PWA) con atajos de teclado<br/><small>Prototipo</small>"]
     end
 
@@ -66,7 +67,7 @@ flowchart LR
     classDef servicio fill:#cfe3ff,stroke:#1e5aa8,color:#1b1b1b
 
     class CV,CIF,REC,ANOTE enuso
-    class ABM,PANEL,SUPER,JOB,RND,FOTOS,DISK,TOQUE,LST,MUS,CINE,FONO prototipo
+    class ABM,PANEL,SUPER,JOB,RND,FOTOS,DISK,TOQUE,LST,MUS,CINE,FONO,PANT prototipo
     class SOFTRL,PLAN idea
     class GS,SOFTR,GAS,IA,GF,WIN,FB,FBT,MUSAPI,GD,PLATMUS servicio
 ```
@@ -93,3 +94,4 @@ flowchart LR
 | Museeker | Prototipo (v0.0.7) | MusicBrainz, ListenBrainz, Wikidata y Deezer (APIs públicas, sin clave); Spotify y YouTube solo para escuchar; PWA instalable; criterios Artistas, Género, Idioma, Procedencia, Red de músicos y Texto libre, con selección múltiple de países/regiones e idiomas/familias, orden arrastrable y % de coincidencia desde la v0.0.7 | [museeker](https://github.com/luchorcompartidos/museeker) (app en https://luchorcompartidos.github.io/museeker/) |
 | Cinemateca | Prototipo (v0.0.5) | TMDB (con Apps Script propio, que guarda la clave) y Google Sheets (planilla publicada como CSV, solo lectura); antes en el repo NuevaPagina | [cinemateca](https://github.com/luchorcompartidos/cinemateca) (app en https://luchorcompartidos.github.io/cinemateca/) |
 | Fonoteca | Prototipo (v0.0.5) | YouTube, SoundCloud y Bandcamp (suenan en sus reproductores oficiales), Spotify y otros (se abren en su sitio); archivos de audio propios para escuchar sin conexión; Deezer, Apple Music, MusicBrainz y Wikidata (datos, sin clave); Firebase opcional (notas-pro-2026, mismas cuentas que ANote...; reglas en un bloque propio en el repo notas); ayudante opcional en Apps Script para buscar en YouTube y leer Bandcamp; PWA instalable que recibe links desde «Compartir» | [fonoteca](https://github.com/luchorcompartidos/fonoteca) (app en https://luchorcompartidos.github.io/fonoteca/) |
+| Tiempo de Pantalla (Android APK) | Prototipo (primera versión, sin Release todavía) | — | [pantalla](https://github.com/luchorcompartidos/pantalla) |

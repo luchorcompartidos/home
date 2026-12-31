@@ -2,6 +2,7 @@
 
 > Una línea por versión, lo más nuevo arriba. El detalle de cada versión está en las Releases de GitHub.
 
+- (sin release) 2026-12-31 — Tiempo de Pantalla: repo `pantalla` creado con `crear-repo.yml`, sumada al mapa y a la tabla de versiones; `GUIA-TECNICA.md`: modo oscuro con `values-v35`, botón de Ajustes rápidos, servicio corto en primer plano, cambios de Ajustes sin servicio y prueba en emulador desde `main`.
 - (sin release) 2026-12-29 — Fonoteca v0.0.3 en el mapa y la tabla de versiones; `GUIA-TECNICA.md`: cambios en la búsqueda de Deezer, Apple Music como segundo catálogo, plegar YouTube, archivos sin conexión y mantener apretado.
 - (sin release) 2026-12-29 — Fonoteca: repo creado con `crear-repo.yml`, sumada al mapa y a la tabla de versiones; `GUIA-TECNICA.md`: reproductores de música incrustados, arrastrar para ordenar, muchos ítems chicos en Firestore y YouTube desde Apps Script sin clave.
 - (sin release) 2026-12-25 — Flujo `crear-repo.yml` y `repos-nuevos.txt`: crean repos nuevos con Pages activo; checklist de alta actualizado en `ESTANDAR-VERSIONES.md`.
